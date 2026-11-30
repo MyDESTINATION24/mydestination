@@ -12,5 +12,4 @@ PROJECT-NOTES.md
 
 # Uploaded media stored on the server (services/mediaStorage.js)
 backend/media/
-config.bat
 node_modules
