@@ -22,7 +22,7 @@ export const buildReferralLink = (code) => {
 };
 
 /** Android package of the Flutter wrapper app on the Play Store. */
-export const PLAY_STORE_PACKAGE = 'com.unq.dreamdestination';
+export const PLAY_STORE_PACKAGE = 'com.mydestination.user';
 
 /**
  * Play Store install link. Whatever sits in `referrer` is handed, untouched,
