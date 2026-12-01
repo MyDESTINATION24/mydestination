@@ -11,11 +11,14 @@ const SNIPPET = `
 ${MARK}
 if (System.getProperty('os.name').toLowerCase().contains('windows')) {
   subprojects { p ->
-    p.plugins.withId('com.android.library') {
+    def shorten = {
       def id = Integer.toHexString(p.name.hashCode()).take(6)
       p.android.externalNativeBuild.cmake.buildStagingDirectory = new File(rootDir.toPath().getRoot().toFile(), "mdcx/\${id}")
       p.android.defaultConfig.externalNativeBuild.cmake.arguments '-DCMAKE_OBJECT_PATH_MAX=128'
     }
+    // libraries (reanimated, worklets…) and the app module (codegen for gesture-handler, screens, svg…)
+    p.plugins.withId('com.android.library') { shorten() }
+    p.plugins.withId('com.android.application') { shorten() }
   }
 }
 `;
