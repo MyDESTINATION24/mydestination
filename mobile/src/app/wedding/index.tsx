@@ -21,6 +21,7 @@ import {
 import { Header, Img, Row, Screen, T } from '@/components/ui';
 import { DestinationCard, FALLBACK_IMG, PlannerCard, W, WButton, WSection, idOf } from '@/components/wedding/kit';
 import { TestimonialSheet } from '@/components/wedding/forms';
+import { AppTabBar } from '@/components/home/SuperTabBar';
 import { BUDGET_BUCKETS, wedding } from '@/lib/weddingApi';
 import { useApi } from '@/lib/useApi';
 import { colors, radius, shadow, space } from '@/theme';
@@ -72,7 +73,7 @@ export default function WeddingHome() {
   return (
     <View style={{ flex: 1, backgroundColor: W.soft }}>
       <Header title="Weddings" subtitle="Destination weddings, planned for you" />
-      <Screen refreshing={refreshing} onRefresh={refresh} style={{ backgroundColor: W.soft }} contentStyle={{ paddingTop: 0 }}>
+      <Screen edges={[]} refreshing={refreshing} onRefresh={refresh} style={{ backgroundColor: W.soft }} contentStyle={{ paddingTop: 0 }}>
         {/* Hero */}
         <View style={[styles.hero, { marginHorizontal: -space.lg }]}>
           <Img uri={HERO} style={StyleSheet.absoluteFill} />
@@ -253,6 +254,7 @@ export default function WeddingHome() {
         </LinearGradient>
       </Screen>
       <TestimonialSheet visible={storyOpen} onClose={() => setStoryOpen(false)} />
+      <AppTabBar active="Wedding" />
     </View>
   );
 }

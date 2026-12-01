@@ -10,6 +10,7 @@ import { hotelApi, Offer } from '@/lib/hotelApi';
 import { useApi } from '@/lib/useApi';
 import { useSavedHotels } from '@/lib/useSaved';
 import { walletApi } from '@/lib/walletApi';
+import { AppTabBar } from '@/components/home/SuperTabBar';
 import { colors, radius, rupees, shadow, space } from '@/theme';
 
 const TYPES = [
@@ -114,6 +115,7 @@ export default function HotelsHome() {
           ListEmptyComponent={<Empty title="No stays found" message="Try another category or search." />}
         />
       )}
+      <AppTabBar active="Hotels" />
     </View>
   );
 }

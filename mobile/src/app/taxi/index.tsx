@@ -29,6 +29,7 @@ import { Badge, Card, Row, SectionTitle, T } from '@/components/ui';
 import { taxi, listOf } from '@/lib/taxi/api';
 import { getCurrentRide, isActiveRide, resetTrip, saveCurrentRide, CurrentRide } from '@/lib/taxi/store';
 import { useCurrentPlace } from '@/lib/taxi/useCurrentPlace';
+import { AppTabBar } from '@/components/home/SuperTabBar';
 import { colors, radius, shadow, space } from '@/theme';
 
 const SERVICES = [
@@ -256,6 +257,7 @@ export default function TaxiHome() {
           </Card>
         </View>
       </ScrollView>
+      <AppTabBar active="Taxi" />
     </View>
   );
 }

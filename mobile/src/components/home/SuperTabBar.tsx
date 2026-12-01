@@ -24,20 +24,32 @@ type BottomTabBarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs
 
 const IDLE = '#94A3B8'; // slate-400
 
+export type TabName = (typeof ITEMS)[number]['name'];
+
+/** Used by the tab navigator (Home, Profile). */
 export default function SuperTabBar({ state }: BottomTabBarProps) {
-  const insets = useSafeAreaInsets();
-  const site = useSiteTheme();
   const current = state.routes[state.index]?.name;
   // Bookings and Wallet live under Profile on the website.
-  const activeName = current === 'index' ? 'Home' : 'Profile';
+  return <AppTabBar active={current === 'index' ? 'Home' : 'Profile'} />;
+}
+
+/**
+ * The same bar on the Hotels, Taxi and Wedding landing screens, which sit on
+ * top of the tabs, so it doesn't vanish when you open a section.
+ */
+export function AppTabBar({ active: activeName }: { active: TabName }) {
+  const insets = useSafeAreaInsets();
+  const site = useSiteTheme();
 
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 4) }]}>
       {ITEMS.map((item) => {
         const active = item.name === activeName;
         const onPress = () => {
-          if ('path' in item) return router.push(item.path as any);
-          if (!active) router.navigate(item.tab === 'index' ? '/(tabs)' : '/(tabs)/profile');
+          if (active) return;
+          // navigate (not push) goes back to the screen if it's already open, so hopping between sections doesn't pile up screens
+          if ('path' in item) return router.navigate(item.path as any);
+          router.navigate(item.tab === 'index' ? '/(tabs)' : '/(tabs)/profile');
         };
         return (
           <Pressable
