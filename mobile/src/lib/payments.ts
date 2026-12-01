@@ -115,9 +115,12 @@ export async function verifyPayment(pending: PendingPayment, returnTo?: string |
         const txn = q.phonepe_txn || pending.orderId;
         const body = { ...(verify.body || {}), merchantTransactionId: txn, phonepe_txn: txn };
         const res = verify.method === 'get' ? await taxiApi.get(verify.path).then((r) => r.data) : await taxiApi.post(verify.path, body).then((r) => r.data);
-        return res?.success !== false
-          ? { ok: true, title: 'Booking confirmed', message: res?.message || 'Payment received.', route: pending.successRoute }
-          : { ok: false, title: 'Payment not completed', message: res?.message || 'We could not confirm this payment.' };
+        const d = res?.data || res;
+        const st = String(d?.status || '').toLowerCase();
+        if (st === 'pending') return { ok: false, pending: true, title: 'Payment processing', message: 'Payment is still processing. Check My bookings shortly.' };
+        if (st === 'failed' || res?.success === false) return { ok: false, title: 'Payment not completed', message: res?.message || 'Payment was not completed.' };
+        const id = String(d?.id || d?._id || d?.booking?.id || d?.booking?._id || '');
+        return { ok: true, title: 'Booked and paid', message: res?.message || 'Payment received. Your booking is confirmed.', route: pending.successRoute?.replace(':id', id) };
       }
     }
   } catch (e) {
