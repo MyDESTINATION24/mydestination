@@ -359,18 +359,28 @@ export function Img({
   style,
   fit = 'cover',
   fallback,
+  local,
+  position = 'center',
 }: {
   uri?: string | null;
   style?: StyleProp<any>;
   fit?: 'cover' | 'contain';
+  /** Shown (contained) when there is no uri; defaults to the logo. */
   fallback?: any;
+  /** A bundled image (require(...)) drawn like a normal photo. */
+  local?: number | object;
+  position?: 'top' | 'center' | 'bottom';
 }) {
   const src = mediaUrl(uri);
+  const photo = !!src || local != null;
   return (
     <Image
-      source={src ? { uri: src } : fallback || require('../../assets/images/logo.png')}
+      source={src ? { uri: src } : local != null ? local : fallback || require('../../assets/images/logo.png')}
       style={[{ backgroundColor: colors.primarySoft }, style]}
-      contentFit={src ? fit : 'contain'}
+      contentFit={photo ? fit : 'contain'}
+      contentPosition={position}
+      // Keep decoded images in memory too, so lists and decks don't re-decode on scroll.
+      cachePolicy="memory-disk"
       transition={200}
     />
   );

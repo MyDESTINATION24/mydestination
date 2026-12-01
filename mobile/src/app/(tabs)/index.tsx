@@ -1,29 +1,20 @@
-import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { router } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import {
-  Bell,
-  Building2,
-  Bus,
-  Car,
-  ChevronRight,
-  Compass,
-  Heart,
-  MapPin,
-  Mountain,
-  Plane,
-  Sparkles,
-} from 'lucide-react-native';
-import PromoBanners, { Banner } from '@/components/PromoBanners';
-import { Img, Row, SectionTitle, T } from '@/components/ui';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import { Animated, Easing, RefreshControl, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Building2, Bus, Car, Compass, Heart, MapPin, Mountain, Plane, Sparkles } from 'lucide-react-native';
+import type { Banner } from '@/components/PromoBanners';
+import { Aurora, DawnScene, PAGE_BG } from '@/components/home/HomeBackdrop';
+import HomeBanners from '@/components/home/HomeBanners';
+import SwipeDeck, { DeckService } from '@/components/home/SwipeDeck';
+import { T } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { useApi } from '@/lib/useApi';
 import { openLink } from '@/lib/links';
-import { colors, radius, serviceThemes, shadow, space } from '@/theme';
-import { ScrollView, RefreshControl } from 'react-native';
+import { useSiteTheme } from '@/lib/siteTheme';
+import { useApi } from '@/lib/useApi';
+import { serviceThemes } from '@/theme';
+
+/** Home = the website's phone home (frontend/src/app/shared/pages/SuperAppDashboard.jsx). */
 
 type Service = {
   _id?: string;
@@ -31,14 +22,14 @@ type Service = {
   title: string;
   description?: string;
   image?: string;
+  imagePos?: 'top' | 'center' | 'bottom';
   path?: string;
   ctaText?: string;
   theme?: string;
   icon?: string;
-  tagline?: string;
 };
 
-const ICONS: Record<string, any> = {
+const ICONS: Record<string, DeckService['Icon']> = {
   building: Building2,
   car: Car,
   heart: Heart,
@@ -51,132 +42,140 @@ const ICONS: Record<string, any> = {
   bus: Bus,
 };
 
-// Shown until the API answers, and if it fails (same as the website).
+// Bundled picture for seeded cards with no uploaded image (website: BUILTIN_IMAGES).
+const BUILTIN_IMAGES: Record<string, number | object> = { chardham: require('../../../assets/images/kedarnath.webp') };
+
+// Shown until the API answers, and if it fails (website: DEFAULT_APP_SERVICES).
 const DEFAULT_SERVICES: Service[] = [
-  { key: 'hotel', title: 'Hotels & Stays', description: 'Book luxury hotels, resorts, and homestays at the best prices.', theme: 'emerald', icon: 'building', path: '/hotels' },
-  { key: 'taxi', title: 'Cab Booking', description: 'Ride safely with our verified drivers. Outstation & local cabs.', theme: 'amber', icon: 'car', path: '/taxi/user' },
-  { key: 'wedding', title: 'Wedding Planner', description: 'Plan your dream destination wedding with top vendors & venues.', theme: 'rose', icon: 'heart', path: '/wedding' },
-  { key: 'helicopter', title: 'Helicopter Booking', description: 'Premium helicopter travel & spiritual tours.', theme: 'sky', icon: 'helicopter', path: '/taxi/user/airways' },
-  { key: 'chardham', title: 'Char Dham Yatra', description: 'Pilgrim tour packages to the four holy shrines.', theme: 'orange', icon: 'mappin', path: '/taxi/user/tours' },
+  { key: 'hotel', title: 'Hotels & Stays', description: 'Book luxury hotels, resorts, and homestays at the best prices.', theme: 'emerald', icon: 'building', path: '/hotels', image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&q=80&w=800' },
+  { key: 'taxi', title: 'Cab Booking', description: 'Ride safely with our verified drivers. Outstation & local cabs.', theme: 'amber', icon: 'car', path: '/taxi/user', image: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&q=80&w=800' },
+  { key: 'wedding', title: 'Wedding Planner', description: 'Plan your dream destination wedding with top vendors & venues.', theme: 'rose', icon: 'heart', path: '/wedding', image: 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&q=80&w=800' },
+  { key: 'helicopter', title: 'Helicopter Booking', description: 'Book premium helicopter travel & spiritual tours to holy shrines.', theme: 'sky', icon: 'helicopter', path: '/taxi/user/airways', image: 'https://images.unsplash.com/photo-1540962351504-03099e0a754b?auto=format&fit=crop&q=80&w=800' },
+  { key: 'chardham', title: 'Char Dham Yatra', description: 'Spiritual pilgrim tour packages to Yamunotri, Gangotri, Kedarnath, and Badrinath.', theme: 'orange', icon: 'mappin', path: '/taxi/user/tours', imagePos: 'bottom' },
 ];
+
+const toCard = (s: Service): DeckService => {
+  const theme = serviceThemes[s.theme || 'emerald'] || serviceThemes.emerald;
+  return {
+    id: s._id || s.key,
+    title: s.title,
+    description: s.description,
+    image: s.image || BUILTIN_IMAGES[s.key] || null,
+    imagePos: s.imagePos,
+    ctaText: s.ctaText,
+    color: theme.text,
+    chip: [theme.from, theme.to],
+    Icon: ICONS[s.icon || 'compass'] || Compass,
+    path: s.path,
+  };
+};
 
 const greeting = () => {
   const h = new Date().getHours();
   return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
 };
 
+/** The 👋 waves once, like the website's keyframes. */
+function Wave() {
+  const r = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(r, { toValue: 1, duration: 2400, easing: Easing.inOut(Easing.ease), useNativeDriver: true }).start();
+  }, [r]);
+  const rotate = r.interpolate({ inputRange: [0, 0.15, 0.3, 0.45, 0.6, 0.75, 1], outputRange: ['0deg', '18deg', '-8deg', '14deg', '-4deg', '8deg', '0deg'] });
+  return <Animated.Text style={{ fontSize: 22, transform: [{ rotate }] }}>👋</Animated.Text>;
+}
+
 export default function Home() {
   const { user } = useAuth();
+  const site = useSiteTheme();
+  const insets = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
   const { data, refresh, refreshing } = useApi(async () => {
     const res = await api.get('/app-services');
     return res.data as { data: Service[]; settings?: any; banners?: Banner[] };
   });
-  const services = data?.data?.length ? data.data : DEFAULT_SERVICES;
-  const banners = (data?.banners || []).filter((b) => b?.image);
+
+  const services = useMemo(() => (data?.data?.length ? data.data : DEFAULT_SERVICES).map(toCard), [data]);
+  const banners = useMemo(() => (data?.banners || []).filter((b) => b?.image), [data]);
   const settings = { greetingSubtitle: 'What are you looking for today?', sectionTitle: 'Explore Services', ...(data?.settings || {}) };
-  const firstName = String(user?.name || '').trim().split(' ')[0] || 'Traveller';
+  const name = String(user?.name || '').trim();
+  const firstName = name.split(' ')[0] || 'User';
+
+  const open = useCallback((s: { path?: string }) => openLink(s.path), []);
+  const openBanner = useCallback((b: Banner) => openLink(b.link), []);
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <ScrollView refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.primary} />}>
-        <LinearGradient colors={[colors.primaryDark, colors.primary]} style={styles.hero}>
-          <SafeAreaView edges={['top']}>
-            <Row style={{ justifyContent: 'space-between', paddingHorizontal: space.lg, paddingTop: space.sm }}>
-              <Pressable onPress={() => router.push('/(tabs)/profile')}>
-                <Row gap={10}>
-                  <Img uri={user?.profileImage || user?.avatar} style={styles.avatar} />
-                  <View>
-                    <T v="small" color="#CFE9DD">
-                      {greeting()},
-                    </T>
-                    <T v="h3" color={colors.white}>
-                      {firstName}
-                    </T>
-                  </View>
-                </Row>
-              </Pressable>
-              <Pressable onPress={() => router.push('/notifications')} style={styles.bell} accessibilityLabel="Notifications">
-                <Bell size={20} color={colors.white} />
-              </Pressable>
-            </Row>
-            <T v="h2" color={colors.white} style={{ paddingHorizontal: space.lg, marginTop: space.xl }}>
-              {settings.greetingSubtitle}
-            </T>
-            <View style={{ height: space.xl }} />
-          </SafeAreaView>
-        </LinearGradient>
-
-        <View style={{ marginTop: -space.md }}>
-          <PromoBanners banners={banners} />
-        </View>
-
-        <View style={{ paddingHorizontal: space.lg }}>
-          <SectionTitle title={settings.sectionTitle} />
-          <View style={styles.quickGrid}>
-            {services.slice(0, 4).map((s) => {
-              const theme = serviceThemes[s.theme || 'emerald'] || serviceThemes.emerald;
-              const Icon = ICONS[s.icon || 'compass'] || Compass;
-              return (
-                <Pressable key={`q-${s._id || s.key}`} style={styles.quick} onPress={() => openLink(s.path)}>
-                  <LinearGradient colors={[theme.from, theme.to]} style={styles.quickIcon}>
-                    <Icon size={22} color={colors.white} />
-                  </LinearGradient>
-                  <T v="tiny" bold center lines={2} style={{ color: colors.text }}>
-                    {s.title}
-                  </T>
-                </Pressable>
-              );
-            })}
+    <View style={{ flex: 1, backgroundColor: PAGE_BG }}>
+      <Aurora width={width} height={height} />
+      <ScrollView
+        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: insets.top + 12, paddingBottom: 24 }}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor="#64748B" />}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Greeting card on a drawn dawn scene */}
+        <View style={styles.header}>
+          <DawnScene />
+          <View style={styles.headerRow}>
+            <View style={[styles.avatar, { backgroundColor: site.surface }]}>
+              <T style={styles.avatarText}>{name ? name.charAt(0).toUpperCase() : 'U'}</T>
+            </View>
+            <View style={{ flex: 1 }}>
+              <View style={styles.greetRow}>
+                <Sparkles size={12} color="#059669" />
+                <T style={styles.greet}>{greeting().toUpperCase()}</T>
+              </View>
+              <View style={styles.hiRow}>
+                <T style={styles.hi} lines={1}>
+                  Hi, {firstName}!{' '}
+                </T>
+                <Wave />
+              </View>
+              <T style={styles.subtitle}>{settings.greetingSubtitle}</T>
+            </View>
           </View>
-
-          {services.map((s) => {
-            const theme = serviceThemes[s.theme || 'emerald'] || serviceThemes.emerald;
-            const Icon = ICONS[s.icon || 'compass'] || Compass;
-            return (
-              <Pressable key={s._id || s.key} onPress={() => openLink(s.path)} style={({ pressed }) => [styles.card, pressed && { opacity: 0.92 }]}>
-                <Img uri={s.image} style={styles.cardImage} />
-                <LinearGradient colors={['transparent', 'rgba(0,0,0,0.72)']} style={StyleSheet.absoluteFill} />
-                <View style={styles.cardBody}>
-                  <LinearGradient colors={[theme.from, theme.to]} style={styles.chip}>
-                    <Icon size={14} color={colors.white} />
-                    <T v="tiny" bold color={colors.white}>
-                      {s.tagline || s.title}
-                    </T>
-                  </LinearGradient>
-                  <T v="h2" color={colors.white}>
-                    {s.title}
-                  </T>
-                  {s.description ? (
-                    <T v="small" color="#E6EFEA" lines={2}>
-                      {s.description}
-                    </T>
-                  ) : null}
-                  <Row gap={4} style={{ marginTop: 6 }}>
-                    <T v="small" bold color={colors.white}>
-                      {s.ctaText || 'Explore'}
-                    </T>
-                    <ChevronRight size={16} color={colors.white} />
-                  </Row>
-                </View>
-              </Pressable>
-            );
-          })}
         </View>
-        <View style={{ height: 32 }} />
+
+        {/* Section title */}
+        <View style={styles.sectionRow}>
+          <Compass size={26} color={site.surface} />
+          <T style={styles.section}>{settings.sectionTitle}</T>
+        </View>
+
+        <SwipeDeck services={services} onOpen={open} />
+
+        {banners.length ? (
+          <View style={{ marginTop: 8, marginHorizontal: 12 }}>
+            {/* page padding 16 + deck inset 12 on each side, like the website */}
+            <HomeBanners banners={banners} width={width - 56} onOpen={openBanner} />
+          </View>
+        ) : null}
       </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  hero: { borderBottomLeftRadius: 28, borderBottomRightRadius: 28, paddingBottom: space.lg },
-  avatar: { width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderColor: 'rgba(255,255,255,0.5)' },
-  bell: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' },
-  quickGrid: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: space.md },
-  quick: { width: '23%', alignItems: 'center', gap: 6, backgroundColor: colors.card, borderRadius: radius.lg, paddingVertical: 12, paddingHorizontal: 4, ...shadow },
-  quickIcon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  card: { height: 200, borderRadius: radius.xl, overflow: 'hidden', marginBottom: space.lg, ...shadow },
-  cardImage: StyleSheet.absoluteFill,
-  cardBody: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: space.lg, gap: 4 },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 4, borderRadius: radius.pill, marginBottom: 4 },
+  header: {
+    marginBottom: 24,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.7)',
+    overflow: 'hidden',
+    backgroundColor: '#FDEEE0',
+    shadowColor: '#0F172A',
+    shadowOpacity: 0.12,
+    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 12 },
+    elevation: 4,
+  },
+  headerRow: { flexDirection: 'row', alignItems: 'center', gap: 16, padding: 16 },
+  avatar: { width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  avatarText: { color: '#FFFFFF', fontSize: 20, fontWeight: '600' },
+  greetRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  greet: { fontSize: 11, fontWeight: '900', letterSpacing: 1.98, color: '#059669' },
+  hiRow: { flexDirection: 'row', alignItems: 'center', marginTop: 2 },
+  hi: { fontSize: 24, fontFamily: 'Inter_900Black', color: '#0F172A', letterSpacing: -0.6, flexShrink: 1 },
+  subtitle: { fontSize: 13, fontWeight: '500', color: '#64748B' },
+  sectionRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 20 },
+  section: { fontSize: 20, fontFamily: 'Inter_900Black', color: '#0F172A', letterSpacing: -0.5 },
 });

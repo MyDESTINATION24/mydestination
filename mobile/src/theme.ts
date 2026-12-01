@@ -47,9 +47,10 @@ export const shadow = {
 };
 
 export const font = {
-  h1: { fontSize: 26, fontWeight: '800' as const, color: colors.text },
-  h2: { fontSize: 20, fontWeight: '800' as const, color: colors.text },
-  h3: { fontSize: 17, fontWeight: '700' as const, color: colors.text },
+  // Headings use Inter like the website; the weight is in the family name (Android can't pick it from fontWeight).
+  h1: { fontSize: 26, fontFamily: 'Inter_900Black', letterSpacing: -0.6, color: colors.text },
+  h2: { fontSize: 20, fontFamily: 'Inter_800ExtraBold', letterSpacing: -0.4, color: colors.text },
+  h3: { fontSize: 17, fontFamily: 'Inter_700Bold', letterSpacing: -0.2, color: colors.text },
   body: { fontSize: 15, color: colors.text },
   small: { fontSize: 13, color: colors.textMuted },
   tiny: { fontSize: 11, color: colors.textMuted },

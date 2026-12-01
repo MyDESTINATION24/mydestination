@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
+import { useFonts, Inter_700Bold, Inter_800ExtraBold, Inter_900Black } from '@expo-google-fonts/inter';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import AnimatedSplash, { SPLASH_BG } from '@/components/AnimatedSplash';
 import { AuthProvider, useAuth } from '@/lib/auth';
@@ -16,7 +17,10 @@ import { colors } from '@/theme';
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function RootStack() {
-  const { ready, user } = useAuth();
+  const { ready: authReady, user } = useAuth();
+  // Inter for headings, as on the website (h1–h6). If loading fails, headings fall back to the system font.
+  const [fontsLoaded, fontError] = useFonts({ Inter_700Bold, Inter_800ExtraBold, Inter_900Black });
+  const ready = authReady && (fontsLoaded || !!fontError);
   const [splashDone, setSplashDone] = useState(false);
   const finish = useCallback(() => setSplashDone(true), []);
   useAndroidBack();
