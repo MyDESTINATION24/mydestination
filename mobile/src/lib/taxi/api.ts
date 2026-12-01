@@ -123,11 +123,11 @@ export const taxi = {
 
   // safety & support
   sos: (body: any) => post('/users/sos', body),
-  supportTitles: () => get('/support/titles'),
-  myTickets: () => get('/support/tickets/my'),
-  ticket: (id: string) => get(`/support/tickets/${id}`),
+  supportTitles: (userType = 'user') => get('/support/titles', { userType }),
+  myTickets: () => get('/support/tickets/my', { page: 1, limit: 100 }),
+  ticket: (code: string) => get(`/support/tickets/${encodeURIComponent(code)}`),
   createTicket: (body: any) => post('/support/tickets', body),
-  replyTicket: (id: string, body: any) => post(`/support/tickets/${id}/reply`, body),
+  replyTicket: (code: string, body: any) => post(`/support/tickets/${encodeURIComponent(code)}/reply`, body),
 
   // referral
   referralSettings: () => get('/common/referrals/settings'),
