@@ -1,6 +1,8 @@
 import React, { Suspense } from 'react';
 import { Routes, Route, useLocation, Navigate, Outlet } from 'react-router-dom';
 import AppErrorBoundary from './components/common/AppErrorBoundary';
+import BackToAppNotice from './components/common/BackToAppNotice';
+import { useAppPaymentResume } from './utils/appPayment';
 import { Toaster } from 'react-hot-toast';
 import toast from 'react-hot-toast';
 import { Clock, Loader2 } from 'lucide-react';
@@ -658,6 +660,7 @@ const WeddingVendorPublicRoute = ({ children }) => {
 
 function App() {
   const location = useLocation();
+  useAppPaymentResume();
 
   // Dynamic Service-wise Favicon Updater
   React.useEffect(() => {
@@ -884,6 +887,7 @@ function App() {
 
   return (
     <AppErrorBoundary>
+      <BackToAppNotice />
       <ScrollToTop />
       <Toaster
         position="top-center"

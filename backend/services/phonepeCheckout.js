@@ -119,6 +119,38 @@ const pgRequest = async (config, method, path, payload) => {
   return body;
 };
 
+/**
+ * The Android app is a WebView that cannot hand PhonePe's UPI links to other
+ * apps, so inside the app the website opens the checkout in the phone's
+ * browser instead. When the customer switches back, the app has to load the
+ * page PhonePe would have returned to; this remembers it per checkout.
+ * Keyed by the checkout token, kept for 2 hours, in memory (one API process).
+ */
+const RETURN_URL_TTL_MS = 2 * 60 * 60 * 1000;
+const returnUrls = new Map();
+
+const checkoutKey = (checkoutUrl) => {
+  const match = String(checkoutUrl || '').match(/[?&]token=([^&#]+)/);
+  return match ? match[1] : '';
+};
+
+const rememberReturnUrl = (checkoutUrl, returnUrl) => {
+  const key = checkoutKey(checkoutUrl);
+  if (!key || !returnUrl) return;
+  const now = Date.now();
+  if (returnUrls.size >= 5000) {
+    for (const [k, v] of returnUrls) if (v.expiresAt < now) returnUrls.delete(k);
+    if (returnUrls.size >= 5000) returnUrls.delete(returnUrls.keys().next().value);
+  }
+  returnUrls.set(key, { returnUrl: String(returnUrl), expiresAt: now + RETURN_URL_TTL_MS });
+};
+
+export const getReturnUrlForCheckout = (checkoutUrl) => {
+  const entry = returnUrls.get(checkoutKey(checkoutUrl));
+  if (!entry || entry.expiresAt < Date.now()) return null;
+  return entry.returnUrl;
+};
+
 /** Create a checkout. Returns { orderId, state, redirectUrl, expireAt }. */
 export const createPhonePeCheckout = async ({ merchantOrderId, amountPaise, redirectUrl }) => {
   const amount = Math.round(Number(amountPaise));
@@ -126,11 +158,13 @@ export const createPhonePeCheckout = async ({ merchantOrderId, amountPaise, redi
     throw new PhonePeError('Invalid PhonePe order (minimum amount is Rs 1)', 400);
   }
   const config = await resolvePhonePeConfig();
-  return pgRequest(config, 'POST', '/checkout/v2/pay', {
+  const result = await pgRequest(config, 'POST', '/checkout/v2/pay', {
     merchantOrderId: String(merchantOrderId),
     amount,
     paymentFlow: { type: 'PG_CHECKOUT', merchantUrls: { redirectUrl } },
   });
+  rememberReturnUrl(result?.redirectUrl, redirectUrl);
+  return result;
 };
 
 /** Order status. Returns { orderId, state: PENDING|COMPLETED|FAILED, amount (paise), paymentDetails[] }. */

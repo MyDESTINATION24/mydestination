@@ -17,6 +17,7 @@ import DriverBottomNav from '../../shared/components/DriverBottomNav';
 import api from '../../../shared/api/axiosInstance';
 import { socketService } from '../../../shared/api/socket';
 import { useSettings } from '../../../shared/context/SettingsContext';
+import { openPaymentPage } from '../../../../utils/appPayment';
 
 const emptyWallet = {
     balance: 0,
@@ -422,7 +423,7 @@ const DriverWallet = () => {
                     throw new Error('Could not initiate PhonePe payment. Please try again.');
                 }
 
-                window.location.assign(session.checkoutUrl);
+                openPaymentPage(session.checkoutUrl);
                 return;
             }
 

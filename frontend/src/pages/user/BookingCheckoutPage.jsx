@@ -7,6 +7,7 @@ import {
 import toast from 'react-hot-toast';
 import { bookingService, paymentService } from '../../services/apiService';
 import walletService from '../../services/walletService';
+import { openPaymentPage } from '../../utils/appPayment';
 
 const loadRazorpay = () => {
   return new Promise((resolve) => {
@@ -214,7 +215,7 @@ const BookingCheckoutPage = () => {
 
         if (bookingRes.paymentRequired && bookingRes.url) {
           // Redirect to PhonePe
-          window.location.href = bookingRes.url;
+          openPaymentPage(bookingRes.url);
           return;
         } else if (bookingRes.success) {
            navigate(`/booking/${bookingRes.booking._id}`, { state: { booking: bookingRes.booking, animate: true } });

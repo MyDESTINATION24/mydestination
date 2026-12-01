@@ -8,6 +8,7 @@ import {
 import { api } from '../../services/apiService';
 import toast, { Toaster } from 'react-hot-toast';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { openPaymentPage } from '../../utils/appPayment';
 
 const WalletPage = () => {
     const navigate = useNavigate();
@@ -134,7 +135,7 @@ const WalletPage = () => {
             const { data } = await api.post('/wallet/add-money', { amount });
             
             if (data.success && data.url) {
-                window.location.href = data.url;
+                openPaymentPage(data.url);
             } else {
                 throw new Error('Order creation failed');
             }

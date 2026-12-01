@@ -9,6 +9,7 @@ import { weddingService } from '../../../../../services/weddingService';
 import { api } from '../../../../../services/apiService';
 import toast from 'react-hot-toast';
 import VendorLayout from '../layouts/VendorLayout';
+import { openPaymentPage } from '../../../../../utils/appPayment';
 
 const VendorSubscription = () => {
   const navigate = useNavigate();
@@ -90,7 +91,7 @@ const VendorSubscription = () => {
         if (response.orderId) {
           localStorage.setItem('phonepe_order_id', response.orderId);
         }
-        window.location.href = response.url; // Redirect to PhonePe
+        openPaymentPage(response.url); // Redirect to PhonePe
       }
     } catch (error) {
       toast.error(error.message || 'Payment failed. Please try again.');

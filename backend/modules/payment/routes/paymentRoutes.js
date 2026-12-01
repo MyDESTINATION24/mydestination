@@ -8,6 +8,7 @@ import {
 } from '../controllers/paymentController.js';
 import { protect, authorizedRoles } from '../../../middlewares/authMiddleware.js';
 import { paymentLimiter } from '../../../middlewares/rateLimiters.js';
+import { getReturnUrlForCheckout } from '../../../services/phonepeCheckout.js';
 
 const router = express.Router();
 
@@ -19,6 +20,15 @@ router.post('/verify', protect, paymentLimiter, verifyPayment);
 
 // Razorpay webhook (no auth needed, signature verified)
 router.post('/webhook', handleWebhook);
+
+// Where a PhonePe checkout returns to. The Android app opens checkouts in the
+// phone's browser and loads this page itself when the customer comes back.
+// Public: the hotel, wedding and taxi apps use different logins, and the
+// caller must already hold the checkout URL; the answer is only our own page.
+router.post('/return-url', paymentLimiter, (req, res) => {
+  const returnUrl = getReturnUrlForCheckout(req.body?.checkoutUrl);
+  res.json({ success: Boolean(returnUrl), returnUrl: returnUrl || null });
+});
 
 // Get payment details
 // Admin only: this returns the raw gateway record (payer contact, card/UPI

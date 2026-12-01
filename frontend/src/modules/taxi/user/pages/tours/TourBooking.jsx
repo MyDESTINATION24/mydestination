@@ -10,6 +10,7 @@ import {
   createUserTourBookingOrder,
   verifyUserTourBookingPayment,
 } from '../../services/toursService';
+import { openPaymentPage } from '../../../../../utils/appPayment';
 
 const PHONEPE_PENDING_TOUR_KEY = 'taxi-tour-phonepe-booking';
 
@@ -230,7 +231,7 @@ const TourBooking = () => {
 
         // Stashed so the booking can be rebuilt when PhonePe redirects back.
         window.sessionStorage.setItem(PHONEPE_PENDING_TOUR_KEY, JSON.stringify(bookingPayload));
-        window.location.assign(session.checkoutUrl);
+        openPaymentPage(session.checkoutUrl);
         return;
       }
 

@@ -7,6 +7,7 @@ import walletService from '../../../services/walletService';
 import { toast } from 'react-hot-toast';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { openPaymentPage } from '../../../utils/appPayment';
 
 // --- Transaction Item (Compact) ---
 const TransactionItem = ({ txn }) => {
@@ -176,7 +177,7 @@ const PartnerWallet = () => {
                 // 1. Create Order and Redirect
                 const res = await walletService.addMoney(amount, { viewAs: 'partner' });
                 if (res.url) {
-                    window.location.href = res.url;
+                    openPaymentPage(res.url);
                 } else {
                     toast.error('Failed to initiate payment');
                 }

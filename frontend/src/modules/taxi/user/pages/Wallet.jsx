@@ -4,6 +4,7 @@ import { motion as Motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Plus, History, Gift } from 'lucide-react';
 import { userAuthService } from '../services/authService';
 import { useSettings } from '../../../shared/context/SettingsContext';
+import { openPaymentPage } from '../../../../utils/appPayment';
 
 const Wallet = () => {
   const navigate = useNavigate();
@@ -170,7 +171,7 @@ const Wallet = () => {
           throw new Error('Unable to start PhonePe payment');
         }
 
-        window.location.assign(session.checkoutUrl);
+        openPaymentPage(session.checkoutUrl);
         return;
       }
 

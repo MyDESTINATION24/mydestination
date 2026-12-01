@@ -5,6 +5,7 @@ import { weddingEnquiryService, platformSettingsService } from "../../../service
 import ScrollReveal from "../components/ScrollReveal";
 import toast from 'react-hot-toast';
 import { format } from "date-fns";
+import { openPaymentPage } from '../../../utils/appPayment';
 
 const MyEnquiriesPage = () => {
   const navigate = useNavigate();
@@ -89,7 +90,7 @@ const MyEnquiriesPage = () => {
       
       if (res.success && res.url) {
         if (res.orderId) localStorage.setItem('phonepe_order_id', res.orderId);
-        window.location.href = res.url; // Redirect to PhonePe
+        openPaymentPage(res.url); // Redirect to PhonePe
       } else {
         throw new Error("Invalid payment URL received.");
       }

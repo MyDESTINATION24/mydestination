@@ -29,6 +29,7 @@ import { userService } from '../../services/userService';
 
 // Asset Imports (Using the generated image)
 import premiumHeliHero from '@/assets/airways/premium_heli_hero.webp';
+import { openPaymentPage } from '../../../../../utils/appPayment';
 
 const PHONEPE_PENDING_BOOKING_KEY = 'taxi-airway-phonepe-booking';
 
@@ -333,7 +334,7 @@ const AirwaysRouteBooking = () => {
         }
 
         window.sessionStorage.setItem(PHONEPE_PENDING_BOOKING_KEY, JSON.stringify(bookingPayload));
-        window.location.assign(session.checkoutUrl);
+        openPaymentPage(session.checkoutUrl);
         return;
       }
 
