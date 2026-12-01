@@ -10,6 +10,7 @@ import WeddingVenue from '../models/WeddingVenue.js';
 import WeddingVendor from '../models/WeddingVendor.js';
 import WeddingPlatformSettings from '../models/WeddingPlatformSettings.js';
 import { sendWeddingNotification, sendWeddingNotificationToAdmins } from '../../../services/weddingNotificationService.js';
+import { getFrontendBaseUrl } from '../../../utils/frontendUrl.js';
 
 const getClient = () => {
   if (!phonepeClient) {
@@ -45,7 +46,7 @@ export const initiateBookingPayment = async (req, res) => {
 
     const amount = platformFee * 100; // convert to paise
     const merchantOrderId = `BOOKING_${id}_${randomUUID().substring(0, 8)}`;
-    const redirectUrl = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/wedding/payment/status`;
+    const redirectUrl = `${getFrontendBaseUrl(req)}/wedding/payment/status`;
 
     const request = StandardCheckoutPayRequest.builder()
       .merchantOrderId(merchantOrderId)
@@ -91,7 +92,7 @@ export const initiateSubscriptionPayment = async (req, res) => {
 
     const merchantOrderId = `SUBSCRIPTION_${vendorId}_${randomUUID().substring(0, 8)}`;
     const amount = Math.round(reqAmount * 100); // in paise
-    const redirectUrl = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/wedding/vendor/payment/status`;
+    const redirectUrl = `${getFrontendBaseUrl(req)}/wedding/vendor/payment/status`;
 
     // Create a Pending transaction record
     const transaction = await WeddingSubscriptionTransaction.create({
@@ -135,7 +136,7 @@ export const initiateWalletTopup = async (req, res) => {
 
     const merchantOrderId = `WALLET_${vendorId}_${randomUUID().substring(0, 8)}`;
     const amount = Math.round(reqAmount * 100); // in paise
-    const redirectUrl = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/wedding/vendor/payment/status`;
+    const redirectUrl = `${getFrontendBaseUrl(req)}/wedding/vendor/payment/status`;
 
     const request = StandardCheckoutPayRequest.builder()
       .merchantOrderId(merchantOrderId)

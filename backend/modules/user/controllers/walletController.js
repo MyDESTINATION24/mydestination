@@ -14,6 +14,7 @@ import emailService from '../../../services/emailService.js';
 import { phonepeClient } from '../../wedding/services/phonepeClient.js';
 import { StandardCheckoutPayRequest } from '@phonepe-pg/pg-sdk-node';
 import { claimProcessedPayment } from '../../taxi/common/models/ProcessedPayment.js';
+import { getFrontendBaseUrl } from '../../../utils/frontendUrl.js';
 
 // Initialize Razorpay (keep for backwards compat if needed for other endpoints)
 let razorpay;
@@ -799,7 +800,7 @@ export const createAddMoneyOrder = async (req, res) => {
     }
 
     const merchantOrderId = `WALLET_${req.user._id.toString()}_${Date.now()}`;
-    const baseUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+    const baseUrl = getFrontendBaseUrl(req);
     const safeRedirectPath = typeof redirectPath === 'string' && /^\/(?![/\\])[\w\-/]*$/.test(redirectPath) ? redirectPath : null;
     const path = safeRedirectPath || (viewAs === 'partner' ? '/hotel/wallet' : '/wallet');
     const redirectUrl = `${baseUrl}${path}?phonepe_wallet_txn=${merchantOrderId}&amount=${amount}&viewAs=${viewAs || 'user'}`;

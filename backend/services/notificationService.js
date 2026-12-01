@@ -1,6 +1,7 @@
 import { getFirebaseAdmin } from '../config/firebase.js';
 import User from '../modules/user/models/User.js';
 import Notification from '../modules/user/models/Notification.js';
+import { getFrontendBaseUrl } from '../utils/frontendUrl.js';
 
 class NotificationService {
   /**
@@ -53,7 +54,7 @@ class NotificationService {
         stringifiedData.notificationId = String(cleanupMeta.notificationId);
       }
 
-      const appUrl = process.env.FRONTEND_URL || 'https://rukkoo.in';
+      const appUrl = getFrontendBaseUrl();
       const fallbackLink = (data.url && data.url.startsWith('http')) ? data.url : `${appUrl}${data.url || '/'}`;
 
       const message = {
@@ -369,7 +370,7 @@ class NotificationService {
       }
 
       // ── 4. Build FCM multicast message template ────────────────────────────
-      const appUrl = process.env.FRONTEND_URL || 'https://rukkoo.in';
+      const appUrl = getFrontendBaseUrl();
       const fallbackLink = (data.url && data.url.startsWith('http')) ? data.url : `${appUrl}${data.url || '/'}`;
 
       const stringifiedData = {};

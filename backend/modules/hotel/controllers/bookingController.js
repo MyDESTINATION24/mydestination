@@ -18,6 +18,7 @@ import notificationService from '../../../services/notificationService.js';
 import referralService from '../../../services/referralService.js';
 import User from '../../user/models/User.js';
 import whatsappService from '../../../utils/whatsappService.js';
+import { getFrontendBaseUrl } from '../../../utils/frontendUrl.js';
 
 // Initialize Razorpay instance for refunds
 let razorpayInstance;
@@ -475,7 +476,7 @@ export const createBooking = async (req, res) => {
 
             const merchantOrderId = `BK_${booking._id.toString()}_${Date.now()}`;
             // Provide a redirect URL back to the checkout page with query params to handle verification
-            const redirectUrl = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/checkout?bookingId=${booking._id}&phonepe_txn=${merchantOrderId}`;
+            const redirectUrl = `${getFrontendBaseUrl(req)}/checkout?bookingId=${booking._id}&phonepe_txn=${merchantOrderId}`;
 
             const request = StandardCheckoutPayRequest.builder()
               .merchantOrderId(merchantOrderId)

@@ -50,6 +50,7 @@ import { restoreScheduledDispatches } from './modules/taxi/services/dispatchServ
 import weddingRoutes from './modules/wedding/routes/weddingRoutes.js';
 import notificationRoutes from './modules/notification/routes/notificationRoutes.js';
 import cmsRoutes from './modules/cms/routes/cmsRoutes.js';
+import { getFrontendUrls } from './utils/frontendUrl.js';
 
 // Global Process Handlers
 process.on('unhandledRejection', (reason) => {
@@ -148,7 +149,7 @@ app.use(cors({
     ];
 
     if (process.env.FRONTEND_URL) {
-      allowedOrigins.push(process.env.FRONTEND_URL);
+      allowedOrigins.push(...getFrontendUrls());
     }
 
     const isAllowed = allowedOrigins.includes(origin) ||

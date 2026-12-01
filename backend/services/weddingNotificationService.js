@@ -5,6 +5,7 @@ import { fileURLToPath } from 'url';
 import Notification from '../modules/user/models/Notification.js';
 import User from '../modules/user/models/User.js';
 import Admin from '../modules/admin/models/Admin.js';
+import { getFrontendBaseUrl } from '../utils/frontendUrl.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -116,7 +117,7 @@ const sendToToken = async (fcmToken, notification, data = {}, cleanupMeta = null
       stringifiedData.notificationId = String(cleanupMeta.notificationId);
     }
 
-    const appUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+    const appUrl = getFrontendBaseUrl();
     const fallbackLink = (data.url && data.url.startsWith('http'))
       ? data.url
       : `${appUrl}${data.url || '/wedding'}`;

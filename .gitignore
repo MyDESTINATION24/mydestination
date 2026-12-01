@@ -1,4 +1,8 @@
+.env
+.env.*
 !.env.example
+**/.env
+**/.env.*
 !**/.env.example
 branch_structure.json
 temp_auto_push.bat

@@ -15,9 +15,13 @@ export const getFrontendBaseUrl = () => {
   const configuredOrigin = String(env.corsOrigin || '')
     .split(',')
     .map((value) => value.trim())
-    .find((value) => value && value !== '*');
+    .filter((value) => value && value !== '*');
+  // The list starts with the local dev server; payment return URLs must go to
+  // the live site, so prefer the first non-local origin.
+  const preferred = configuredOrigin.find((value) => !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/i.test(value))
+    || configuredOrigin[0];
 
-  return (configuredOrigin || 'http://localhost:5173').replace(/\/+$/, '');
+  return (preferred || 'http://localhost:5173').replace(/\/+$/, '');
 };
 
 const getPhonePeBaseUrl = (environment = 'test') => (
