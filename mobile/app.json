@@ -142,6 +142,18 @@
     ],
     "experiments": {
       "typedRoutes": false
-    }
+    },
+    "extra": {
+      "googleMapsKey": "",
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "b0f9860e-21d1-4a12-a42c-cb3e5d6c6324"
+      }
+    },
+    "owner": "omp10"
   }
 }
