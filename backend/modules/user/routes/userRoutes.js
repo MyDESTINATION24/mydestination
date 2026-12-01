@@ -1,5 +1,5 @@
 import express from 'express';
-import { getUserProfile, updateUserProfile, deleteUserAccount, updateFcmToken, getNotifications, markNotificationRead, deleteNotifications, markAllNotificationsRead, getSavedHotels, toggleSavedHotel } from '../controllers/userController.js';
+import { getUserProfile, updateUserProfile, deleteUserAccount, updateFcmToken, removeFcmToken, getNotifications, markNotificationRead, deleteNotifications, markAllNotificationsRead, getSavedHotels, toggleSavedHotel } from '../controllers/userController.js';
 import { protect, protectPushToken } from '../../../middlewares/authMiddleware.js';
 
 const router = express.Router();
@@ -8,6 +8,7 @@ router.get('/profile', protect, getUserProfile);
 router.put('/profile', protect, updateUserProfile);
 router.delete('/profile', protect, deleteUserAccount);
 router.post('/fcm-token', protectPushToken, updateFcmToken);
+router.delete('/fcm-token', protect, removeFcmToken);
 
 // Wishlist Routes
 router.get('/saved-hotels', protect, getSavedHotels);

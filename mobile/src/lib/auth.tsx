@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { api, setAuthToken, setOnBlocked } from './api';
+import { unregisterPush } from './push';
 import { KEYS, storage } from './storage';
 
 export type User = {
@@ -41,6 +42,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
+    // While the auth header is still set: stop this phone getting the account's pushes.
+    await unregisterPush();
     setAuthToken(null);
     setToken(null);
     setUserState(null);

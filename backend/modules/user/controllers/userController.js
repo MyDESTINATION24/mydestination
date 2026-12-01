@@ -280,6 +280,41 @@ export const updateFcmToken = async (req, res) => {
 };
 
 /**
+ * @desc    Forget this device's push token for the signed-in user (app logout).
+ *          Clears it from both slots the API keeps on a user: fcmTokens.{app,web}
+ *          (hotel/wedding) and fcmTokenMobile/fcmTokenWeb (taxi). Only fields that
+ *          still hold this exact token are cleared.
+ * @route   DELETE /api/users/fcm-token  { fcmToken }
+ * @access  Private
+ */
+export const removeFcmToken = async (req, res) => {
+  try {
+    const fcmToken = String(req.body?.fcmToken || req.body?.token || '').trim();
+    if (!fcmToken) {
+      return res.status(400).json({ success: false, message: 'Please provide FCM token' });
+    }
+    if (req.user.role === 'admin' || req.user.role === 'superadmin' || req.user.role === 'partner' || req.auth?.role === 'driver') {
+      return res.status(400).json({ success: false, message: 'Not supported for this account type' });
+    }
+
+    const id = req.user._id;
+    const cleared = [];
+    // Raw driver update: the taxi fields are not in the hotel User schema, and the
+    // global strictQuery would drop them from the filter (clearing a token that
+    // doesn't match). The filter must match this exact token.
+    for (const field of ['fcmTokens.app', 'fcmTokens.web', 'fcmTokenMobile', 'fcmTokenWeb']) {
+      const r = await User.collection.updateOne({ _id: id, [field]: fcmToken }, { $set: { [field]: null } });
+      if (r.modifiedCount) cleared.push(field);
+    }
+
+    res.json({ success: true, message: 'Push token removed', data: { cleared } });
+  } catch (error) {
+    console.error('Remove FCM Token Error:', error);
+    res.status(500).json({ success: false, message: 'Server error' });
+  }
+};
+
+/**
  * @desc    Get user notifications
  * @route   GET /api/users/notifications
  * @access  Private

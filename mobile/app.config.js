@@ -4,10 +4,9 @@
 // "Maps SDK for Android", "Places API (New)" and "Routes API" enabled.
 // Without it, maps fall back to OpenStreetMap tiles and place search to Photon.
 //
-// Push notifications need the Firebase config for com.mydestination.user:
-// GOOGLE_SERVICES_JSON = path to google-services.json (an EAS "file" env var),
-// or drop google-services.json next to this file (git-ignored). Without it the
-// app builds and runs, but registerForPush() quietly gets no token.
+// Push notifications use google-services.json (Firebase project my-destination-45c93,
+// copied from the old Flutter app; Firebase client config is not a secret).
+// GOOGLE_SERVICES_JSON can point at a different file for a one-off build.
 const fs = require('fs');
 const path = require('path');
 

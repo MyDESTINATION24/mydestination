@@ -61,6 +61,24 @@ export async function registerForPush(userId: string): Promise<string | null> {
   }
 }
 
+/**
+ * Logout: ask the API to forget this phone's token for the account (both slots),
+ * so the next person to use the phone doesn't get this account's pushes.
+ * Call while the auth header is still set. Never blocks logout for long.
+ */
+export async function unregisterPush(): Promise<void> {
+  if (Platform.OS === 'web') return;
+  try {
+    const last = await storage.getJSON<{ token: string }>(LAST_KEY);
+    if (!last?.token) return;
+    // Forget it first: a blocked account's 403 signs out again, which must not loop back here.
+    await storage.remove(LAST_KEY);
+    await Promise.race([api.delete('/users/fcm-token', { data: { fcmToken: last.token } }), new Promise((r) => setTimeout(r, 4000))]);
+  } catch {
+    // Offline or already logged out on the server: nothing else to do.
+  }
+}
+
 /** Website path a push points at: `url` (what the API sends), else `link`/`path`/`route`. */
 const pathOf = (data: Record<string, any> | undefined | null) => {
   const d = data || {};

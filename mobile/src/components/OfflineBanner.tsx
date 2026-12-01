@@ -48,6 +48,8 @@ export default function OfflineBanner() {
         { opacity: anim, transform: [{ translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [-60, 0] }) }] },
       ]}
       accessibilityLiveRegion="polite"
+      aria-hidden={mode === 'hidden'}
+      importantForAccessibility={mode === 'hidden' ? 'no-hide-descendants' : 'auto'}
     >
       {back ? <Wifi size={14} color={colors.white} /> : <WifiOff size={14} color={colors.white} />}
       <Text style={styles.text}>{back ? 'Back online' : "You're offline — check your connection"}</Text>
