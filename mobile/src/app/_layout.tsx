@@ -1,9 +1,13 @@
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { View } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import AnimatedSplash from '@/components/AnimatedSplash';
 import { AuthProvider, useAuth } from '@/lib/auth';
+import { useAndroidBack } from '@/lib/backButton';
+import { captureInstallReferrer } from '@/lib/installReferrer';
 import { ToastProvider } from '@/components/toast';
 import { colors } from '@/theme';
 
@@ -11,18 +15,27 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function RootStack() {
   const { ready } = useAuth();
+  const [splashDone, setSplashDone] = useState(false);
+  const finish = useCallback(() => setSplashDone(true), []);
+  useAndroidBack();
+
   useEffect(() => {
-    if (ready) SplashScreen.hideAsync().catch(() => {});
-  }, [ready]);
-  if (!ready) return null;
+    captureInstallReferrer();
+  }, []);
+
   return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-        contentStyle: { backgroundColor: colors.bg },
-        animation: 'slide_from_right',
-      }}
-    />
+    <View style={{ flex: 1, backgroundColor: '#123B2D' }}>
+      {ready ? (
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: colors.bg },
+            animation: 'slide_from_right',
+          }}
+        />
+      ) : null}
+      {!splashDone ? <AnimatedSplash ready={ready} onDone={finish} /> : null}
+    </View>
   );
 }
 

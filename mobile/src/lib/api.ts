@@ -1,4 +1,5 @@
 import axios, { AxiosError, AxiosInstance } from 'axios';
+import { Platform } from 'react-native';
 import { API_URL, TAXI_API_URL } from './config';
 
 /**
@@ -36,7 +37,12 @@ const toApiError = (error: AxiosError<any>): ApiError => {
 };
 
 const build = (baseURL: string, timeout: number): AxiosInstance => {
-  const client = axios.create({ baseURL, timeout });
+  // Tells the API this is the native app (PhonePe then returns into the app).
+  const client = axios.create({
+    baseURL,
+    timeout,
+    headers: Platform.OS === 'web' ? {} : { 'X-App-Client': 'native' },
+  });
   client.interceptors.request.use((config) => {
     if (authToken && !config.headers?.Authorization) {
       config.headers = config.headers || {};

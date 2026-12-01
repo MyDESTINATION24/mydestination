@@ -2,6 +2,7 @@ import React, { Suspense } from 'react';
 import { Routes, Route, useLocation, Navigate, Outlet } from 'react-router-dom';
 import AppErrorBoundary from './components/common/AppErrorBoundary';
 import BackToAppNotice from './components/common/BackToAppNotice';
+import AppReturnPage from './pages/AppReturnPage';
 import { useAppPaymentResume } from './utils/appPayment';
 import { Toaster } from 'react-hot-toast';
 import toast from 'react-hot-toast';
@@ -909,6 +910,7 @@ function App() {
             <Route path="/signup" element={<UserPublicRoute redirectTo="/home"><UserSignup /></UserPublicRoute>} />
             <Route path="/wedding/signup" element={<UserPublicRoute redirectTo="/wedding"><UserSignup theme="wedding" /></UserPublicRoute>} />
             <Route path="/r/:referralCode" element={<ReferralHandler />} />
+            <Route path="/app-return" element={<AppReturnPage />} />
             <Route path="/legal" element={<LegalPage />} />
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />

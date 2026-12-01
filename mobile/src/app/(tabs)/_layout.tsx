@@ -9,6 +9,8 @@ export default function TabsLayout() {
   if (!token) return <Redirect href="/login" />;
   return (
     <Tabs
+      // Back from Bookings / Wallet / Profile returns to Home, not out of the app.
+      backBehavior="initialRoute"
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.primary,

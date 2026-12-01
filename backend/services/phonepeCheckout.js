@@ -1,5 +1,7 @@
 import crypto from 'crypto';
 import { resolveConfiguredGatewayCredentials } from '../modules/taxi/services/paymentGatewayService.js';
+import { isNativeAppRequest } from '../utils/requestContext.js';
+import { getFrontendBaseUrl } from '../utils/frontendUrl.js';
 
 /**
  * One PhonePe Standard Checkout (v2) connector for every app.
@@ -158,10 +160,16 @@ export const createPhonePeCheckout = async ({ merchantOrderId, amountPaise, redi
     throw new PhonePeError('Invalid PhonePe order (minimum amount is Rs 1)', 400);
   }
   const config = await resolvePhonePeConfig();
+  // The native app opens the checkout in a browser tab. Return through
+  // /app-return, which hands the original return page back to the app via
+  // its mydestination:// link, so the app runs the payment check itself.
+  const gatewayRedirectUrl = isNativeAppRequest() && redirectUrl
+    ? `${getFrontendBaseUrl()}/app-return?to=${encodeURIComponent(redirectUrl)}`
+    : redirectUrl;
   const result = await pgRequest(config, 'POST', '/checkout/v2/pay', {
     merchantOrderId: String(merchantOrderId),
     amount,
-    paymentFlow: { type: 'PG_CHECKOUT', merchantUrls: { redirectUrl } },
+    paymentFlow: { type: 'PG_CHECKOUT', merchantUrls: { redirectUrl: gatewayRedirectUrl } },
   });
   rememberReturnUrl(result?.redirectUrl, redirectUrl);
   return result;

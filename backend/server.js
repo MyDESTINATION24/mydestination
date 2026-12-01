@@ -51,6 +51,7 @@ import weddingRoutes from './modules/wedding/routes/weddingRoutes.js';
 import notificationRoutes from './modules/notification/routes/notificationRoutes.js';
 import cmsRoutes from './modules/cms/routes/cmsRoutes.js';
 import { getFrontendUrls } from './utils/frontendUrl.js';
+import { requestContextMiddleware } from './utils/requestContext.js';
 
 // Global Process Handlers
 process.on('unhandledRejection', (reason) => {
@@ -96,6 +97,7 @@ app.use((req, res, next) => {
   console.log(`[${new Date().toISOString()}] Incoming Request: ${req.method} ${req.url}`);
   next();
 });
+app.use(requestContextMiddleware);
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
 // Neutralise NoSQL operator injection ($ne, $gt, dotted paths) in the body
@@ -173,7 +175,7 @@ app.use(cors({
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept', 'Origin']
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept', 'Origin', 'X-App-Client']
 }));
 
 // Basic hardening headers (the API serves JSON only).
