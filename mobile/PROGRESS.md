@@ -33,6 +33,8 @@ Taxi home, ride (select location → vehicle → searching → tracking → chat
 
 ### Phase 3 — wedding ⏳
 Website: `frontend/src/modules/wedding-integrated/` (user-facing views only: destinations, planners, vendors, enquiry, my-enquiries, bookings, saved, wallet, support tickets, real weddings, payment status). Payment status: `GET /api/wedding/payment/status/:orderId`.
+- Done: survey + `src/lib/weddingApi.ts` (all customer endpoints, budget buckets, platform fee, device-stored favourites and ticket ids).
+- Next: screens under `src/app/wedding/` — index (home: destinations, real weddings, planners `category:'Planner'`, budget buckets, testimonials + submit), destinations (+ `?budget=` filter, category chips) and `[id]` (venues + planners for destinationId, save heart), planners (`category:'Planning & Decor'`) + `[id]`, vendors (hub of categories; `?category=` listing) + `[id]` (vendor, else venue; increment view; reviews; enquiry with targetType/targetId, budget from price.base/premium), enquiry (3 steps, ENQUIRY_SERVICES), my-enquiries (status Accepted & unpaid → pay: percentage fee asks booking amount → confirmBooking, then payBooking → payWithPhonePe kind `wedding_booking`), bookings + `[id]` (from my-enquiries), saved, support (form + my tickets by stored ids; contact from `/cms/landing-page`), real-weddings/by-location/[id] + gallery/[id]. Redirect wallet → `/(tabs)/wallet`, settings/account → `/profile/edit`, my-tickets → support, payment/status → my-enquiries. Keep `[...rest].tsx` as safety net.
 
 ### Phase 4 — polish ⏳
 Push notifications (FCM, `PUT /users/fcm-token`), deep links, offline handling, Google sign-in, then APK/AAB only when the user asks.
