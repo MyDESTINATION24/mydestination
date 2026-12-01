@@ -137,7 +137,8 @@
             ]
           }
         }
-      ]
+      ],
+      "./plugins/withWindowsShortNativePaths"
     ],
     "experiments": {
       "typedRoutes": false
