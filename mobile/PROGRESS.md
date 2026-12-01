@@ -48,7 +48,7 @@ New palm-and-plane logo (2026-12-01): icon, adaptive icon, favicon, `logo.png`, 
   - `frontend/public/.well-known/assetlinks.json` lists the **upload key** SHA-256 (8A:20:DF:…:8E:16, keystore `mydestination_user.jks` in the old Flutter app). Play App Signing re-signs Play installs, so the **Play app signing key SHA-256** (Play Console → App integrity) must be added there too before https links open the app for Play users.
 - Offline ✅: `src/components/OfflineBanner.tsx` (NetInfo) — "You're offline" strip, "Back online" when it returns.
 - Google sign-in: skipped for now (user's call, 2026-12-01). Backend has no Google login endpoint and it needs OAuth client IDs.
-- Speed: release builds use R8 minify + resource shrinking, ARM-only ABIs (`expo-build-properties` in app.json); `Img` caches memory+disk. Not measured on a device yet.
+- Speed: ARM-only ABIs (`expo-build-properties` in app.json); `Img` caches memory+disk. **R8 minify + resource shrinking are OFF**: with them on, the release APK crashed at launch (R8 stripped `androidx.work.impl.WorkDatabase_Impl`, seen on a OnePlus Nord CE, 2026-12-01). Only turn back on with keep rules and a device test.
 
 ### Phase 5 — match the website UI ⏳ (started 2026-12-01)
 The user wants the app to look like **mydestination.in in phone view**. Method: open the page at 375px in the browser pane (user signs in themselves — never enter OTPs), read the page's source in `frontend/src`, pull exact colours/sizes with computed styles, rebuild, then compare side by side.
