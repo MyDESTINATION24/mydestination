@@ -238,6 +238,8 @@ export default function TaxiHome() {
               { title: 'My rides & trips', to: '/taxi/activity', icon: History },
               { title: 'Bus bookings', to: '/taxi/bus/bookings', icon: Bus },
               { title: 'Promo codes', to: '/taxi/promo', icon: Search },
+              { title: 'Ride subscriptions', to: '/taxi/subscriptions', icon: Wallet },
+              { title: 'Cab notifications', to: '/taxi/notifications', icon: History },
               { title: 'Help & support tickets', to: '/taxi/support', icon: ShieldAlert },
             ].map((m) => {
               const Icon = m.icon;

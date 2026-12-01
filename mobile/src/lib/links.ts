@@ -27,7 +27,14 @@ const RULES: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^\/sections\/([^/?#]+)\/([^/?#]+)/, (m) => `/sections/${m[1]}/${m[2]}`],
   [/^\/sections\/([^/?#]+)/, (m) => `/sections/${m[1]}`],
   [/^\/(terms|privacy|cancellation|legal|about|contact|careers)\/?$/, (m) => `/legal/${m[1]}`],
-  // Taxi (website: /taxi/user/...)
+  // Taxi (website: /taxi/user/...) -- a few website paths differ from the app's
+  [/^\/taxi(\/user)?\/intercity\/(vehicle|details|confirm)\/?$/, () => '/taxi/intercity'],
+  [/^\/taxi(\/user)?\/pooling\/(list|confirm)\/?$/, () => '/taxi/pooling'],
+  [/^\/taxi(\/user)?\/bus\/details\/?$/, () => '/taxi/bus/preview'],
+  [/^\/taxi(\/user)?\/profile\/bus-bookings\/([^/?#]+)/, (m) => `/taxi/bus/bookings/${m[2]}`],
+  [/^\/taxi(\/user)?\/profile\/subscriptions\/?$/, () => '/taxi/subscriptions'],
+  [/^\/taxi(\/user)?\/(rides|support\/tickets)\/?$/, (m) => (m[2] === 'rides' ? '/taxi/activity' : '/taxi/support')],
+  [/^\/taxi(\/user)?\/safety\/sos\/?$/, () => '/taxi/sos'],
   [/^\/taxi(\/user)?\/?$/, () => '/taxi'],
   [/^\/taxi\/user\/(.+)$/, (m) => `/taxi/${m[1]}`],
   [/^\/taxi\/(.+)$/, (m) => `/taxi/${m[1]}`],

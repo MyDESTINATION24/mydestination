@@ -95,7 +95,7 @@ export default function ToursHome() {
                     {rupees(t.price)}
                     <T v="tiny"> {t.priceType === 'per_day' ? '/ person / day' : '/ person'}</T>
                   </T>
-                  {Number.isFinite(Number(t.availableSlots)) ? <T v="tiny">{t.availableSlots} slots left</T> : null}
+                  {t.availableSlots !== undefined && t.availableSlots !== null && String(t.availableSlots).trim() !== '' ? <T v="tiny">{t.availableSlots} slots left</T> : null}
                 </Row>
               </View>
             </Card>

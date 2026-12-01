@@ -50,7 +50,7 @@ export default function TourDetails() {
           {t.maxAltitudeM ? <InfoRow label="Max altitude" value={`${t.maxAltitudeM} m`} /> : null}
           {t.maxGroupSize ? <InfoRow label="Group size" value={`Up to ${t.maxGroupSize}`} /> : null}
           {t.meals ? <InfoRow label="Meals" value={String(t.meals)} /> : null}
-          {Number.isFinite(Number(t.availableSlots)) ? <InfoRow label="Slots left" value={String(t.availableSlots)} /> : null}
+          {t.availableSlots !== undefined && t.availableSlots !== null && String(t.availableSlots).trim() !== '' ? <InfoRow label="Slots left" value={String(t.availableSlots)} /> : null}
           {t.bestMonths?.length ? <InfoRow label="Best months" value={t.bestMonths.join(', ')} /> : null}
         </Card>
 

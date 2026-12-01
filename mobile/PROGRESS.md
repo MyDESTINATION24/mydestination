@@ -26,18 +26,10 @@ Update this file whenever a module is finished, so any session can pick up.
 ### Phase 1 — base, hotels, account ✅
 Login/signup (OTP, referral), home, hotels (list, search, property, checkout), bookings, wallet, profile + edit, saved, addresses, notifications, offers, settings, refer & earn + "enter referral code" (`POST /api/referrals/apply`), blogs/articles/sections, legal, contact, support FAQs, animated splash, Android back rules.
 
-### Phase 2 — taxi 🟡
-Done: taxi home, ride (select location → vehicle → searching → tracking → chat → complete), ride detail, activity (all services), parcel (type, details, searching/tracking reuse ride), cab wallet, SOS, support tickets, promo codes, bus (search, list, preview, seats, checkout, confirm, bookings, booking detail).
-
-In progress: tours — `taxi/tours/index.tsx` and `taxi/tours/[id].tsx` written; **todo `taxi/tours/book/[id].tsx` and `taxi/tours/confirmation/[id].tsx`** (website: `frontend/src/modules/taxi/user/pages/tours/TourBooking.jsx`, TourConfirmation.jsx; price = price × passengers (× days if per_day) + 5% tax; pay online via gatewayCheckout or `paymentMethod: 'reserve'`). Not yet committed.
-
-Todo:
-- Helicopter: `pages/airways/*` → `/taxi/airways`, `/taxi/airways/routes/[id]`, `/taxi/airways/confirmation/[id]` (endpoints in `lib/taxi/api.ts`).
-- Cab sharing / pooling: `pages/pooling/*`, `pages/cab/*`, `pages/cabsharing/*` (incl. airport, spiritual); detail route `/taxi/pooling/booking/[id]`.
-- Rental: `pages/rental/*` (home, vehicle, schedule, KYC, deposit, confirmed).
-- Outstation: `pages/intercity/*` (uses ride flow with `serviceType: 'intercity'`; vehicle screen already supports driver bidding).
-- EV stations: `pages/ev-stations/EVStationsMap.jsx` → `/taxi/ev-stations`.
-- Then remove the `taxi/[...rest].tsx` fallback.
+### Phase 2 — taxi ✅
+Taxi home, ride (select location → vehicle → searching → tracking → chat → complete), ride detail, activity (all services), parcel, cab wallet, SOS, support tickets, promo codes, subscriptions, cab notifications, bus (search → bookings detail), tours (list, detail, book, confirmation), helicopter (search, route booking, confirmation), cab share/pooling (search, seats + Razorpay, booking), rental (list, vehicle + hubs + quote, schedule, KYC upload, deposit, confirmed/end), outstation (packages → book → ride search), EV stations.
+- The website's `/cab/*` and `/cab-sharing` pages are mock-ups with no API; the app redirects them to cab share / normal rides.
+- `taxi/[...rest].tsx` stays only as a safety net for unknown website paths (opens the site).
 
 ### Phase 3 — wedding ⏳
 Website: `frontend/src/modules/wedding-integrated/` (user-facing views only: destinations, planners, vendors, enquiry, my-enquiries, bookings, saved, wallet, support tickets, real weddings, payment status). Payment status: `GET /api/wedding/payment/status/:orderId`.

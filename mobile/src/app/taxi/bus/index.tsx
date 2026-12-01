@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowUpDown, Bus, CalendarDays, ChevronRight, MapPin, Ticket, X } from 'lucide-react-native';
 import DateRangePicker from '@/components/DateRangePicker';
 import PromoBanners from '@/components/PromoBanners';
-import { Button, Card, Chip, Header, Row, SectionTitle, T } from '@/components/ui';
+import { Button, Card, Chip, Header, Img, Row, SectionTitle, T } from '@/components/ui';
 import { listOf, taxi } from '@/lib/taxi/api';
 import { setBusFlow } from '@/lib/taxi/busStore';
 import { prettyDate, ymd } from '@/lib/hotelPricing';
@@ -122,8 +122,9 @@ export default function BusHome() {
               <SectionTitle title="Offers" />
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
                 {(offers.data as any[]).map((o, i) => (
-                  <Card key={o._id || i} style={{ width: 220 }}>
-                    <T bold>{o.title || 'Offer'}</T>
+                  <Card key={o._id || i} style={{ width: 220 }} padded={!(o.image || o.imageUrl)}>
+                    {o.image || o.imageUrl ? <Img uri={o.image || o.imageUrl} style={{ height: 110, borderRadius: 12 }} /> : null}
+                    {o.title ? <T bold>{o.title}</T> : null}
                     {o.subtitle || o.description ? <T v="small">{o.subtitle || o.description}</T> : null}
                     {o.code ? <T v="small" bold color={colors.accent}>{o.code}</T> : null}
                   </Card>
