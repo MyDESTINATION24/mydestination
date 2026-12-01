@@ -41,4 +41,10 @@ Website: `frontend/src/modules/wedding-integrated/` (user-facing views). API in 
 New palm-and-plane logo (2026-12-01): icon, adaptive icon, favicon, `logo.png`, `splash-icon.png`. Native splash background `#FFF8EF` = `SPLASH_BG` in `AnimatedSplash.tsx`; keep them in sync.
 
 ### Phase 4 — polish ⏳
-Push notifications (FCM, `PUT /users/fcm-token`), deep links, offline handling, Google sign-in, then APK/AAB only when the user asks.
+- Push ✅ code (`src/lib/push.ts`, hooked in `_layout.tsx`): channel `default`, permission, raw FCM token via `getDevicePushTokenAsync`, re-register on token rotation, tap → `openLink(data.url)` (warm + cold start). Registers **taxi first** (`POST /api/taxi/users/fcm-token {token, platform:'mobile'}` → `fcmTokenMobile`) **then main** (`POST /api/users/fcm-token {fcmToken, platform:'app'}` → `fcmTokens.app`), because the taxi save clears `fcmTokens`. White tray icon `assets/images/notification-icon.png`. The API sends `click_action: FLUTTER_NOTIFICATION_CLICK`, so the main activity has an intent filter for that action.
+  - Needs `google-services.json` for com.mydestination.user (git-ignored; or `GOOGLE_SERVICES_JSON` env path, see `app.config.js`). Without it, no token. Not tested on a device yet.
+- Deep links ✅ code: `src/app/+native-intent.tsx` maps incoming `mydestination://` and `https://mydestination.in/...` links through `src/lib/linkMap.ts` (router-free copy of the website→app rules; `links.ts` re-exports). Android App Link intent filters for /hotel, /property, /wedding, /taxi, /blogs, /articles, /sections, /r/ (not /app-return).
+  - Still needed: `frontend/public/.well-known/assetlinks.json` with the **Play app signing SHA-256** — until then https links open in the browser; scheme links work.
+- Offline ✅: `src/components/OfflineBanner.tsx` (NetInfo) — "You're offline" strip, "Back online" when it returns.
+- Google sign-in: not started — backend has no Google login endpoint and needs OAuth client IDs.
+- Then APK/AAB only when the user asks.

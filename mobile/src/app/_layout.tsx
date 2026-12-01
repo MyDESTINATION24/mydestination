@@ -8,16 +8,19 @@ import AnimatedSplash, { SPLASH_BG } from '@/components/AnimatedSplash';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { useAndroidBack } from '@/lib/backButton';
 import { captureInstallReferrer } from '@/lib/installReferrer';
+import OfflineBanner from '@/components/OfflineBanner';
 import { ToastProvider } from '@/components/toast';
+import { usePushNotifications } from '@/lib/push';
 import { colors } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function RootStack() {
-  const { ready } = useAuth();
+  const { ready, user } = useAuth();
   const [splashDone, setSplashDone] = useState(false);
   const finish = useCallback(() => setSplashDone(true), []);
   useAndroidBack();
+  usePushNotifications(user?._id, ready);
 
   useEffect(() => {
     captureInstallReferrer();
@@ -34,6 +37,7 @@ function RootStack() {
           }}
         />
       ) : null}
+      <OfflineBanner />
       {!splashDone ? <AnimatedSplash ready={ready} onDone={finish} /> : null}
     </View>
   );
