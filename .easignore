@@ -1,0 +1,33 @@
+# What EAS uploads for cloud builds of mobile/ (replaces .gitignore for EAS).
+# Only the app is needed: leave out the website, backend and scratch files.
+
+# Secrets and private notes (same as .gitignore) - never upload
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+PROJECT-NOTES.md
+.claude/
+.agents/
+
+# Not part of the app
+backend/
+frontend/
+docs/
+scratch/
+.github/
+*.bat
+*.md
+!mobile/**/*.md
+/*.js
+branch_structure.json
+
+# mobile build output and dependencies (installed on the build server)
+node_modules/
+mobile/android/
+mobile/ios/
+mobile/.expo/
+mobile/dist/
+mobile/web-build/
