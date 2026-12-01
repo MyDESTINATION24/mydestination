@@ -30,24 +30,71 @@
           "action": "VIEW",
           "autoVerify": true,
           "data": [
-            { "scheme": "https", "host": "mydestination.in", "pathPrefix": "/hotel" },
-            { "scheme": "https", "host": "mydestination.in", "pathPrefix": "/property" },
-            { "scheme": "https", "host": "mydestination.in", "pathPrefix": "/wedding" },
-            { "scheme": "https", "host": "mydestination.in", "pathPrefix": "/taxi" },
-            { "scheme": "https", "host": "mydestination.in", "pathPrefix": "/blogs" },
-            { "scheme": "https", "host": "mydestination.in", "pathPrefix": "/articles" },
-            { "scheme": "https", "host": "mydestination.in", "pathPrefix": "/sections" },
-            { "scheme": "https", "host": "mydestination.in", "pathPrefix": "/r/" },
-            { "scheme": "https", "host": "www.mydestination.in", "pathPrefix": "/hotel" },
-            { "scheme": "https", "host": "www.mydestination.in", "pathPrefix": "/wedding" },
-            { "scheme": "https", "host": "www.mydestination.in", "pathPrefix": "/taxi" },
-            { "scheme": "https", "host": "www.mydestination.in", "pathPrefix": "/r/" }
+            {
+              "scheme": "https",
+              "host": "mydestination.in",
+              "pathPrefix": "/hotel"
+            },
+            {
+              "scheme": "https",
+              "host": "mydestination.in",
+              "pathPrefix": "/property"
+            },
+            {
+              "scheme": "https",
+              "host": "mydestination.in",
+              "pathPrefix": "/wedding"
+            },
+            {
+              "scheme": "https",
+              "host": "mydestination.in",
+              "pathPrefix": "/taxi"
+            },
+            {
+              "scheme": "https",
+              "host": "mydestination.in",
+              "pathPrefix": "/blogs"
+            },
+            {
+              "scheme": "https",
+              "host": "mydestination.in",
+              "pathPrefix": "/articles"
+            },
+            {
+              "scheme": "https",
+              "host": "mydestination.in",
+              "pathPrefix": "/sections"
+            },
+            {
+              "scheme": "https",
+              "host": "mydestination.in",
+              "pathPrefix": "/r/"
+            },
+            {
+              "scheme": "https",
+              "host": "www.mydestination.in",
+              "pathPrefix": "/hotel"
+            },
+            {
+              "scheme": "https",
+              "host": "www.mydestination.in",
+              "pathPrefix": "/wedding"
+            },
+            {
+              "scheme": "https",
+              "host": "www.mydestination.in",
+              "pathPrefix": "/taxi"
+            },
+            {
+              "scheme": "https",
+              "host": "www.mydestination.in",
+              "pathPrefix": "/r/"
+            }
           ],
-          "category": ["BROWSABLE", "DEFAULT"]
-        },
-        {
-          "action": "FLUTTER_NOTIFICATION_CLICK",
-          "category": ["DEFAULT"]
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
         }
       ]
     },
@@ -76,7 +123,8 @@
           "color": "#F2551F",
           "defaultChannel": "default"
         }
-      ]
+      ],
+      "./plugins/withNotificationClickAction"
     ],
     "experiments": {
       "typedRoutes": false
