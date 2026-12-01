@@ -4,7 +4,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import AnimatedSplash from '@/components/AnimatedSplash';
+import AnimatedSplash, { SPLASH_BG } from '@/components/AnimatedSplash';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { useAndroidBack } from '@/lib/backButton';
 import { captureInstallReferrer } from '@/lib/installReferrer';
@@ -24,7 +24,7 @@ function RootStack() {
   }, []);
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#123B2D' }}>
+    <View style={{ flex: 1, backgroundColor: SPLASH_BG }}>
       {ready ? (
         <Stack
           screenOptions={{
