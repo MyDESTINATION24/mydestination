@@ -4,7 +4,7 @@
 // which passes Windows' 260-character limit and fails with "ninja: mkdir … No such file".
 // Fix: put each library's CMake build folder at <drive>:\mdcx\<id> and let CMake
 // hash object paths longer than 128 chars. No effect on macOS/Linux/EAS builds.
-const { withProjectBuildGradle } = require('expo/config-plugins');
+const { withAppBuildGradle, withProjectBuildGradle } = require('expo/config-plugins');
 
 const MARK = '// withWindowsShortNativePaths';
 const SNIPPET = `
@@ -16,17 +16,34 @@ if (System.getProperty('os.name').toLowerCase().contains('windows')) {
       p.android.externalNativeBuild.cmake.buildStagingDirectory = new File(rootDir.toPath().getRoot().toFile(), "mdcx/\${id}")
       p.android.defaultConfig.externalNativeBuild.cmake.arguments '-DCMAKE_OBJECT_PATH_MAX=128'
     }
-    // libraries (reanimated, worklets…) and the app module (codegen for gesture-handler, screens, svg…)
+    // libraries (reanimated, worklets…); the app module is configured in app/build.gradle below,
+    // because the root project evaluates it before this block runs
     p.plugins.withId('com.android.library') { shorten() }
-    p.plugins.withId('com.android.application') { shorten() }
+  }
+}
+`;
+
+// The app module's own C++ (autolinked codegen for gesture-handler, screens, svg…).
+const APP_SNIPPET = `
+${MARK}
+if (System.getProperty('os.name').toLowerCase().contains('windows')) {
+  android {
+    externalNativeBuild { cmake { buildStagingDirectory = new File(rootDir.toPath().getRoot().toFile(), 'mdcx/app') } }
+    defaultConfig { externalNativeBuild { cmake { arguments '-DCMAKE_OBJECT_PATH_MAX=128' } } }
   }
 }
 `;
 
 module.exports = function withWindowsShortNativePaths(config) {
-  return withProjectBuildGradle(config, (cfg) => {
+  config = withProjectBuildGradle(config, (cfg) => {
     if (cfg.modResults.language === 'groovy' && !cfg.modResults.contents.includes(MARK)) {
       cfg.modResults.contents += SNIPPET;
+    }
+    return cfg;
+  });
+  return withAppBuildGradle(config, (cfg) => {
+    if (cfg.modResults.language === 'groovy' && !cfg.modResults.contents.includes(MARK)) {
+      cfg.modResults.contents += APP_SNIPPET;
     }
     return cfg;
   });
