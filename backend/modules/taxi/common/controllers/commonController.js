@@ -1,7 +1,7 @@
 import { asyncHandler } from '../../../../utils/asyncHandler.js';
 import { uploadDataUrlToCloudinary } from '../../../../utils/cloudinaryUpload.js';
 import { env } from '../../../../config/env.js';
-import { getReferralSettings, getReferralTranslationContent } from '../../admin/services/adminService.js';
+import { getMapSettings, getReferralSettings, getReferralTranslationContent } from '../../admin/services/adminService.js';
 import { getPublicActivePaymentGateway } from '../../services/paymentGatewayService.js';
 import { SetPrice } from '../../admin/models/SetPrice.js';
 
@@ -61,6 +61,21 @@ export const getPaymentGatewayConfig = asyncHandler(async (_req, res) => {
     return res.json({
         success: true,
         data,
+    });
+});
+
+/**
+ * Google Maps key for the customer app (map, place search, routes), managed in
+ * admin → Integration settings → Map APIs ('Google map key for web apps').
+ * No fallback: the server's GOOGLE_MAP_API_KEY is a different (unbilled) key.
+ */
+export const getMapConfig = asyncHandler(async (_req, res) => {
+    const { settings } = await getMapSettings();
+    const key = String(settings?.google_map_key_for_web_apps || '').trim();
+    res.set('Cache-Control', 'private, max-age=3600');
+    return res.json({
+        success: true,
+        data: { map_type: settings?.map_type || 'google_map', google_map_key: key },
     });
 });
 

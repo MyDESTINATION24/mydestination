@@ -30,20 +30,9 @@ import { taxi, listOf } from '@/lib/taxi/api';
 import { getCurrentRide, isActiveRide, resetTrip, saveCurrentRide, CurrentRide } from '@/lib/taxi/store';
 import { useCurrentPlace } from '@/lib/taxi/useCurrentPlace';
 import { AppTabBar } from '@/components/home/SuperTabBar';
+import ServiceCards from '@/components/taxi/ServiceCards';
 import { colors, radius, shadow, space } from '@/theme';
 
-const SERVICES = [
-  { key: 'ride', title: 'Ride', sub: 'Bike, auto, cab', icon: Car, color: ['#10B981', '#059669'], to: '/taxi/ride/select-location' },
-  { key: 'pooling', title: 'Cab share', sub: 'Share & save', icon: Users, color: ['#6366F1', '#4F46E5'], to: '/taxi/pooling' },
-  { key: 'bus', title: 'Bus', sub: 'Book seats', icon: Bus, color: ['#F59E0B', '#D97706'], to: '/taxi/bus' },
-  { key: 'parcel', title: 'Parcel', sub: 'Send packages', icon: Package, color: ['#EC4899', '#DB2777'], to: '/taxi/parcel/type' },
-  { key: 'rental', title: 'Rental', sub: 'Hourly bikes & cars', icon: KeyRound, color: ['#0EA5E9', '#0284C7'], to: '/taxi/rental' },
-  { key: 'intercity', title: 'Outstation', sub: 'City to city', icon: Route, color: ['#14B8A6', '#0D9488'], to: '/taxi/intercity' },
-  { key: 'yatra', title: 'Yatra', sub: 'Pilgrim tours', icon: MapPin, color: ['#F97316', '#EA580C'], to: '/taxi/tours?category=yatra' },
-  { key: 'trek', title: 'Trek', sub: 'Mountain trips', icon: Mountain, color: ['#84CC16', '#65A30D'], to: '/taxi/tours?category=trek' },
-  { key: 'airways', title: 'Helicopter', sub: 'Fly to shrines', icon: Plane, color: ['#8B5CF6', '#7C3AED'], to: '/taxi/airways' },
-  { key: 'ev', title: 'EV stations', sub: 'Charge nearby', icon: Fuel, color: ['#22C55E', '#16A34A'], to: '/taxi/ev-stations' },
-];
 
 const unwrapRide = (d: any) => (d?._id || d?.rideId ? d : d?.ride || null);
 
@@ -213,25 +202,13 @@ export default function TaxiHome() {
         ) : null}
 
         <View style={{ paddingHorizontal: space.lg }}>
-          <SectionTitle title="Services" />
-          <View style={styles.grid}>
-            {SERVICES.map((s) => {
-              const Icon = s.icon;
-              return (
-                <Pressable key={s.key} style={styles.tile} onPress={() => (s.key === 'ride' ? startRide(true) : router.push(s.to as any))}>
-                  <LinearGradient colors={s.color as [string, string]} style={styles.tileIcon}>
-                    <Icon size={22} color={colors.white} />
-                  </LinearGradient>
-                  <T v="small" bold center lines={1}>
-                    {s.title}
-                  </T>
-                  <T v="tiny" center lines={1}>
-                    {s.sub}
-                  </T>
-                </Pressable>
-              );
-            })}
-          </View>
+          <T v="tiny" bold style={styles.eyebrow}>
+            TRAVEL SERVICES
+          </T>
+          <T v="h2" style={{ marginBottom: space.md }}>
+            Book your travel
+          </T>
+          <ServiceCards onPress={(key, to) => (key === 'ride' ? startRide(true) : router.push(to as any))} />
 
           <SectionTitle title="More" />
           <Card padded={false}>
@@ -269,8 +246,6 @@ const styles = StyleSheet.create({
   now: { backgroundColor: colors.bg, paddingHorizontal: 8, paddingVertical: 4, borderRadius: radius.pill },
   active: { marginTop: space.md, borderWidth: 1.5, borderColor: colors.mint },
   activeIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  tile: { width: '31%', flexGrow: 1, backgroundColor: colors.card, borderRadius: radius.lg, paddingVertical: 14, paddingHorizontal: 6, alignItems: 'center', gap: 4, ...shadow },
-  tileIcon: { width: 46, height: 46, borderRadius: 15, alignItems: 'center', justifyContent: 'center', marginBottom: 2 },
+  eyebrow: { marginTop: space.xl, letterSpacing: 1, color: '#94A3B8' },
   more: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: space.lg },
 });

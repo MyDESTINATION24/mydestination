@@ -16,5 +16,7 @@ commonRouter.post(
 commonRouter.get('/common/referrals/translation', commonController.getReferralTranslation);
 commonRouter.get('/common/referrals/settings', commonController.getReferralSettingsContent);
 commonRouter.get('/common/payment-gateway', commonController.getPaymentGatewayConfig);
+// Maps key for signed-in apps (customer/driver); set in admin → Map APIs.
+commonRouter.get('/common/map-config', authenticate(['user', 'driver', 'owner', 'admin']), commonController.getMapConfig);
 commonRouter.get('/common/set-prices', commonController.getRidePricingRules);
 commonRouter.post('/common/payment-gateway/phonepe/callback', commonController.acknowledgePhonePeCallback);

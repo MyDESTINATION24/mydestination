@@ -1,19 +1,73 @@
 import Constants from 'expo-constants';
 import * as Application from 'expo-application';
 import { Platform } from 'react-native';
+import { useEffect, useState } from 'react';
+import { taxiApi } from '../api';
+import { storage } from '../storage';
 
 /**
  * Places, reverse geocoding and driving routes.
- * Google (Places API (New) / Routes API) when the app has an Android Maps
- * key; otherwise the free OpenStreetMap services (Photon search, OSRM routes).
+ * Google (Places API (New) / Routes API) with the key the admin sets in
+ * Integration settings → Map APIs (GET /api/taxi/common/map-config);
+ * Google only: without a key, search returns nothing, addresses fall back to
+ * coordinates and routes to a straight-line estimate.
  * Coordinates follow the taxi API: [lng, lat].
  */
 
 export type LngLat = [number, number];
 export type Place = { id: string; title: string; subtitle?: string; coords?: LngLat; googlePlaceId?: string };
 
-const KEY: string = (Constants.expoConfig?.extra as any)?.googleMapsKey || '';
-export const HAS_GOOGLE = Boolean(KEY) && Platform.OS !== 'web';
+/* ---------------- Maps key (from the backend) ---------------- */
+
+const KEY_CACHE = 'md_maps_key';
+// Build-time key (app.config.js) only as a last resort; the backend's admin setting wins.
+let KEY: string = (Constants.expoConfig?.extra as any)?.googleMapsKey || '';
+let loading: Promise<string> | null = null;
+const listeners = new Set<(k: string) => void>();
+const setKey = (k: string) => {
+  if (!k || k === KEY) return;
+  KEY = k;
+  listeners.forEach((l) => l(k));
+};
+
+/** Loads the key once per app start: cached value first, then the server. */
+export function loadMapsKey(): Promise<string> {
+  if (loading) return loading;
+  loading = (async () => {
+    const cached = await storage.get(KEY_CACHE).catch(() => null);
+    if (cached) setKey(cached);
+    try {
+      const res = await taxiApi.get('/common/map-config');
+      const k = String(res.data?.data?.google_map_key || '').trim();
+      if (k) {
+        setKey(k);
+        if (k !== cached) await storage.set(KEY_CACHE, k);
+      }
+    } catch {
+      loading = null; // retry next time (e.g. not signed in yet)
+    }
+    return KEY;
+  })();
+  return loading;
+}
+
+/** Current key ('' = no Google services). */
+export const mapsKey = () => KEY;
+const hasGoogle = () => Boolean(KEY) && Platform.OS !== 'web';
+
+/** React hook: the key, updating once the backend answers. */
+export function useMapsKey(): string {
+  const [k, setK] = useState(KEY);
+  useEffect(() => {
+    listeners.add(setK);
+    loadMapsKey().then(setK);
+    return () => {
+      listeners.delete(setK);
+    };
+  }, []);
+  return k;
+}
+
 
 const googleHeaders = () => ({
   'Content-Type': 'application/json',
@@ -41,7 +95,8 @@ export const estimateMinutes = (meters: number) => (meters > 0 ? Math.max(1, Mat
 export async function searchPlaces(query: string, near?: LngLat | null): Promise<Place[]> {
   const q = query.trim();
   if (q.length < 3) return [];
-  if (HAS_GOOGLE) {
+  await loadMapsKey();
+  if (hasGoogle()) {
     try {
       const body: any = { input: q, includedRegionCodes: ['in'] };
       if (near) body.locationBias = { circle: { center: { latitude: near[1], longitude: near[0] }, radius: 50000 } };
@@ -59,31 +114,17 @@ export async function searchPlaces(query: string, near?: LngLat | null): Promise
           }));
       }
     } catch {
-      // fall through to Photon
+      // network error: no suggestions this time
     }
   }
-  const params = new URLSearchParams({ q, limit: '8', lang: 'en' });
-  if (near) {
-    params.set('lat', String(near[1]));
-    params.set('lon', String(near[0]));
-  }
-  const res = await fetch(`https://photon.komoot.io/api/?${params.toString()}`);
-  const json = await res.json();
-  return (json.features || [])
-    .filter((f: any) => !f.properties?.countrycode || f.properties.countrycode === 'IN')
-    .map((f: any, i: number) => {
-      const p = f.properties || {};
-      const title = p.name || [p.housenumber, p.street].filter(Boolean).join(' ') || p.city || 'Place';
-      const subtitle = [p.street && p.name ? p.street : '', p.district, p.city, p.state].filter(Boolean).filter((v, idx, arr) => arr.indexOf(v) === idx && v !== title).join(', ');
-      return { id: `${p.osm_id || i}`, title, subtitle, coords: f.geometry?.coordinates as LngLat };
-    });
+  return [];
 }
 
 /** Coordinates for a search result (Google results need a details call). */
 export async function resolvePlace(place: Place): Promise<{ coords: LngLat; address: string } | null> {
   const address = [place.title, place.subtitle].filter(Boolean).join(', ');
   if (place.coords) return { coords: place.coords, address };
-  if (!place.googlePlaceId || !HAS_GOOGLE) return null;
+  if (!place.googlePlaceId || !hasGoogle()) return null;
   const res = await fetch(`https://places.googleapis.com/v1/places/${place.googlePlaceId}`, {
     headers: { ...googleHeaders(), 'X-Goog-FieldMask': 'location,formattedAddress,displayName' },
   });
@@ -94,7 +135,8 @@ export async function resolvePlace(place: Place): Promise<{ coords: LngLat; addr
 
 export async function reverseGeocode(coords: LngLat): Promise<string> {
   const [lng, lat] = coords;
-  if (HAS_GOOGLE) {
+  await loadMapsKey();
+  if (hasGoogle()) {
     try {
       const res = await fetch(`https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key=${KEY}`, {
         headers: { 'X-Android-Package': Application.applicationId || 'com.mydestination.user' },
@@ -104,14 +146,6 @@ export async function reverseGeocode(coords: LngLat): Promise<string> {
     } catch {
       // fall through
     }
-  }
-  try {
-    const res = await fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lng}&lang=en`);
-    const json = await res.json();
-    const p = json.features?.[0]?.properties;
-    if (p) return [p.name, p.street, p.district, p.city, p.state].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(', ');
-  } catch {
-    // ignore
   }
   return `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
 }
@@ -158,7 +192,8 @@ export async function getRoute(points: LngLat[]): Promise<RouteInfo> {
     path: valid.map(([lng, lat]) => ({ latitude: lat, longitude: lng })),
   };
   if (valid.length < 2) return fallback;
-  if (HAS_GOOGLE) {
+  await loadMapsKey();
+  if (hasGoogle()) {
     try {
       const wp = (p: LngLat) => ({ location: { latLng: { latitude: p[1], longitude: p[0] } } });
       const res = await fetch('https://routes.googleapis.com/directions/v2:computeRoutes', {
@@ -181,23 +216,8 @@ export async function getRoute(points: LngLat[]): Promise<RouteInfo> {
         };
       }
     } catch {
-      // fall through to OSRM
+      // network error: use the straight-line estimate
     }
-  }
-  try {
-    const coords = valid.map((p) => `${p[0]},${p[1]}`).join(';');
-    const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${coords}?overview=full&geometries=polyline`);
-    const json = await res.json();
-    const r = json.routes?.[0];
-    if (json.code === 'Ok' && r) {
-      return {
-        distanceMeters: Math.round(r.distance),
-        durationMinutes: Math.max(1, Math.round(r.duration / 60)),
-        path: r.geometry ? decodePolyline(r.geometry) : fallback.path,
-      };
-    }
-  } catch {
-    // ignore
   }
   return fallback;
 }
