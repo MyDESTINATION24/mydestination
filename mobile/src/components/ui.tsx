@@ -316,11 +316,12 @@ export function Card({
   onPress?: () => void;
   padded?: boolean;
 }) {
-  const body = <View style={[styles.card, padded && { padding: space.lg }, style]}>{children}</View>;
-  if (!onPress) return body;
+  const cardStyle = [styles.card, padded && { padding: space.lg }, style];
+  if (!onPress) return <View style={cardStyle}>{children}</View>;
+  // The card's own style goes on the Pressable, so flex/width/margins work in rows.
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => ({ opacity: pressed ? 0.9 : 1 })}>
-      {body}
+    <Pressable onPress={onPress} style={({ pressed }) => [cardStyle, pressed && { opacity: 0.85, transform: [{ scale: 0.99 }] }]}>
+      {children}
     </Pressable>
   );
 }

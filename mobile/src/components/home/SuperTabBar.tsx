@@ -1,11 +1,10 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router, Tabs } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Building2, Car, Heart, Home, User } from 'lucide-react-native';
 import { T } from '@/components/ui';
-import { useSiteTheme } from '@/lib/siteTheme';
+import { colors } from '@/theme';
 
 /**
  * The website's phone bottom bar on the home page (components/ui/BottomNavbar.jsx,
@@ -39,7 +38,6 @@ export default function SuperTabBar({ state }: BottomTabBarProps) {
  */
 export function AppTabBar({ active: activeName }: { active: TabName }) {
   const insets = useSafeAreaInsets();
-  const site = useSiteTheme();
 
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 4) }]}>
@@ -55,16 +53,15 @@ export function AppTabBar({ active: activeName }: { active: TabName }) {
           <Pressable
             key={item.name}
             onPress={onPress}
-            style={[styles.item, active && { transform: [{ scale: 1.05 }] }]}
+            style={({ pressed }) => [styles.item, pressed && !active && { opacity: 0.6 }]}
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
             accessibilityLabel={item.name}
           >
-            <View style={[styles.iconBox, { borderRadius: Math.min(site.iconRadius, 18) }]}>
-              {active ? <LinearGradient colors={site.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, { borderRadius: Math.min(site.iconRadius, 18) }]} /> : null}
-              <item.Icon size={22} color={active ? '#1A261A' : IDLE} strokeWidth={active ? 2.5 : 1.8} />
+            <View style={[styles.iconBox, active && styles.iconBoxActive]}>
+              <item.Icon size={21} color={active ? colors.primary : IDLE} strokeWidth={active ? 2.4 : 1.8} />
             </View>
-            <T style={[styles.label, { color: active ? site.surface : IDLE }]}>{item.name.toUpperCase()}</T>
+            <T style={[styles.label, { color: active ? colors.primary : IDLE }]}>{item.name}</T>
           </Pressable>
         );
       })}
@@ -89,6 +86,7 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   item: { minWidth: 64, alignItems: 'center', gap: 2, paddingVertical: 2 },
-  iconBox: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  label: { fontSize: 9, fontWeight: '900', letterSpacing: 1.08 },
+  iconBox: { width: 52, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  iconBoxActive: { backgroundColor: colors.primarySoft },
+  label: { fontSize: 10, fontWeight: '700', letterSpacing: 0.3 },
 });
