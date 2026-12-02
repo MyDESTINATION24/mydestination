@@ -29,7 +29,8 @@ ${MARK}
 if (System.getProperty('os.name').toLowerCase().contains('windows')) {
   android {
     externalNativeBuild { cmake { buildStagingDirectory = new File(rootDir.toPath().getRoot().toFile(), 'mdcx/app') } }
-    defaultConfig { externalNativeBuild { cmake { arguments '-DCMAKE_OBJECT_PATH_MAX=128' } } }
+    // 250, not 128: the codegen folders alone pass 128, and CMake only hashes a path when that gets it under the limit.
+    defaultConfig { externalNativeBuild { cmake { arguments '-DCMAKE_OBJECT_PATH_MAX=250' } } }
   }
 }
 `;
