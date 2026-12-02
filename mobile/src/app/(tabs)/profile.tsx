@@ -56,7 +56,7 @@ export default function Profile() {
 
   const share = async () => {
     if (!myCode) return toast('Your referral code is not ready yet', 'error');
-    await Share.share({ message: `Hey! Use my referral code ${myCode} to get rewards on My DESTINATION. Install now: ${playStoreLink(myCode)}` });
+    await Share.share({ message: `Hey! Use my referral code ${myCode} to get rewards on MY DESTINATION. Install now: ${playStoreLink(myCode)}` });
   };
 
   const logout = () =>
@@ -177,7 +177,7 @@ export default function Profile() {
           <ListItem title="Log out" danger left={<LogOut size={18} color={colors.danger} />} onPress={logout} />
         </Card>
         <T v="tiny" center style={{ marginTop: space.xl }}>
-          My Destination · version 2.0.0
+          MY DESTINATION · version 2.0.0
         </T>
       </ScrollView>
       <ApplyReferralModal visible={applyOpen} onClose={() => setApplyOpen(false)} />
@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
   edit: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   stat: { flex: 1, gap: 4 },
   refer: { marginTop: space.md, backgroundColor: colors.primary },
-  code: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: '#E3F3EA', borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 10, borderStyle: 'dashed', borderWidth: 1.5, borderColor: colors.mint },
+  code: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.primarySoft, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 10, borderStyle: 'dashed', borderWidth: 1.5, borderColor: colors.coral },
   shareBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255,255,255,0.18)', paddingHorizontal: 14, paddingVertical: 11, borderRadius: radius.md },
   group: { marginTop: space.xl, marginBottom: space.sm, letterSpacing: 1, color: colors.textMuted },
 });

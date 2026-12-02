@@ -37,7 +37,7 @@ export default function PropertyCard({
           </Pressable>
         ) : null}
       </View>
-      <View style={{ padding: space.md, gap: 4 }}>
+      <View style={{ padding: space.lg, gap: 4 }}>
         <Row style={{ justifyContent: 'space-between' }}>
           <T v="h3" lines={1} style={{ flex: 1 }}>
             {property.propertyName}
@@ -89,7 +89,7 @@ export default function PropertyCard({
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.card, borderRadius: radius.lg, overflow: 'hidden', ...shadow },
+  card: { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1, borderRadius: radius.lg, overflow: 'hidden', ...shadow },
   type: { position: 'absolute', top: 10, left: 10, backgroundColor: 'rgba(0,0,0,0.45)', paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.pill },
   heart: { position: 'absolute', top: 8, right: 8, width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(0,0,0,0.3)', alignItems: 'center', justifyContent: 'center' },
   rating: { backgroundColor: colors.success, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },

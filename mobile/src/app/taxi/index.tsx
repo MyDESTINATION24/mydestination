@@ -113,7 +113,7 @@ export default function TaxiHome() {
         }
         contentContainerStyle={{ paddingBottom: 40 }}
       >
-        <LinearGradient colors={['#0F172A', '#1E293B']} style={styles.hero}>
+        <LinearGradient colors={[colors.primaryDark, colors.primary]} style={styles.hero}>
           <SafeAreaView edges={['top']}>
             <Row style={{ justifyContent: 'space-between' }}>
               <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))} style={styles.round} accessibilityLabel="Back">
@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
   round: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' },
   search: { marginTop: space.md, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.white, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 14 },
   now: { backgroundColor: colors.bg, paddingHorizontal: 8, paddingVertical: 4, borderRadius: radius.pill },
-  active: { marginTop: space.md, borderWidth: 1.5, borderColor: colors.mint },
+  active: { marginTop: space.md, borderWidth: 1.5, borderColor: colors.coral },
   activeIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   eyebrow: { marginTop: space.xl, letterSpacing: 1, color: '#94A3B8' },
   more: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: space.lg },

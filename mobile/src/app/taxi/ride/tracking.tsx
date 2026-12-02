@@ -169,7 +169,7 @@ export default function Tracking() {
   const d = normalizeDriver(ride.driver || {});
   const share = () =>
     Share.share({
-      message: `I'm on a My Destination ride with ${d.name} (${d.vehicle} ${d.plate}). From ${ride.pickup} to ${ride.drop}. Status: ${STATUS_TEXT[status] || status}.`,
+      message: `I'm on a MY DESTINATION ride with ${d.name} (${d.vehicle} ${d.plate}). From ${ride.pickup} to ${ride.drop}. Status: ${STATUS_TEXT[status] || status}.`,
     });
 
   const doCancel = async () => {

@@ -33,12 +33,13 @@ export default function HotelsHome() {
 
   const header = (
     <View>
-      <Pressable onPress={() => router.push('/hotels/search')} style={styles.search}>
-        <Search size={18} color={colors.textMuted} />
-        <T v="small" style={{ flex: 1 }}>
-          Search city, hotel or area
-        </T>
-      </Pressable>
+      <View style={styles.searchPanel}>
+        <T v="h2" color={colors.primaryDark}>Find a place to stay</T>
+        <Pressable accessibilityRole="button" onPress={() => router.push('/hotels/search')} style={styles.search}>
+          <Search size={18} color={colors.primary} />
+          <T v="small" style={{ flex: 1 }}>Search city, hotel or area</T>
+        </Pressable>
+      </View>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: space.md }}>
         {TYPES.map(({ id, icon: Icon }) => (
@@ -121,6 +122,7 @@ export default function HotelsHome() {
 }
 
 const styles = StyleSheet.create({
+  searchPanel: { backgroundColor: colors.primarySoft, borderRadius: radius.xl, padding: space.lg, gap: space.md },
   search: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderRadius: radius.md, padding: 14, borderWidth: 1, borderColor: colors.border },
   offer: { width: 220, backgroundColor: colors.card, borderRadius: radius.lg, padding: space.md, gap: 4, borderWidth: 1, borderColor: '#FDE68A', ...shadow },
   wallet: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.primarySoft, paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.pill },

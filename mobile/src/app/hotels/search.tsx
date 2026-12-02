@@ -94,34 +94,37 @@ export default function HotelSearch() {
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.bg }}>
       <Row style={styles.bar}>
-        <Pressable onPress={() => router.back()} hitSlop={10}>
+        <Pressable onPress={() => router.back()} hitSlop={10} accessibilityRole="button" accessibilityLabel="Back">
           <ArrowLeft size={22} color={colors.text} />
         </Pressable>
         <View style={styles.input}>
-          <Search size={17} color={colors.textMuted} />
+          <Search size={17} color={colors.primary} />
           <TextInput
             value={text}
             onChangeText={setText}
             placeholder="City, hotel or area"
+            accessibilityLabel="Search by city, hotel or area"
             placeholderTextColor={colors.textFaint}
             style={{ flex: 1, fontSize: 15, color: colors.text, paddingVertical: 10 }}
             autoFocus={!params.search}
             returnKeyType="search"
           />
           {text ? (
-            <Pressable onPress={() => setText('')} hitSlop={8}>
+            <Pressable onPress={() => setText('')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Clear search">
               <X size={16} color={colors.textMuted} />
             </Pressable>
           ) : null}
         </View>
         <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={activeCount ? `Filters, ${activeCount} active` : 'Filters'}
           onPress={() => {
             setDraft(filters);
             setShowFilters(true);
           }}
           style={[styles.filterBtn, activeCount ? { backgroundColor: colors.primary } : null]}
         >
-          <SlidersHorizontal size={18} color={activeCount ? colors.white : colors.text} />
+          <SlidersHorizontal size={18} color={activeCount ? colors.white : colors.primary} />
         </Pressable>
       </Row>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: space.lg, paddingBottom: space.md }}>
@@ -237,6 +240,6 @@ export default function HotelSearch() {
 const styles = StyleSheet.create({
   bar: { paddingHorizontal: space.lg, paddingVertical: space.md, gap: space.md },
   input: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 12, borderWidth: 1, borderColor: colors.border },
-  filterBtn: { width: 44, height: 44, borderRadius: radius.md, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  filterBtn: { width: 44, height: 44, borderRadius: radius.md, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });

@@ -1,123 +1,117 @@
-import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, StyleSheet, View, useWindowDimensions } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+﻿import React, { useEffect, useState } from 'react';
+import { AccessibilityInfo, Animated, Easing, Image, Platform, StyleSheet, View } from 'react-native';
 import * as SplashScreen from 'expo-splash-screen';
+import { colors } from '@/theme';
 
-/**
- * Animated intro that takes over from the native splash.
- * The native splash (app.json) shows splash-icon.png at 200dp on SPLASH_BG;
- * the logo fills ~98% of that image, so LOGO matches it and the hand-off is seamless.
- * Then a sunrise glow swells behind the logo, sky/sunset rings ripple out,
- * the logo lifts, the name and tagline rise in, and everything fades away.
- * Colours come from the logo: sunset orange, sun cream, sky blue.
- */
-export const SPLASH_BG = '#FFF8EF';
-const LOGO = 196;
-const SUNSET = '#F2551F';
-const SKY = '#22B5E5';
+export const SPLASH_BG = colors.bg;
+const LOGO_SIZE = 200;
+const DURATION = 1500;
 
 export default function AnimatedSplash({ ready, onDone }: { ready: boolean; onDone: () => void }) {
-  const { height } = useWindowDimensions();
-  const logoScale = useRef(new Animated.Value(1)).current;
-  const logoLift = useRef(new Animated.Value(0)).current;
-  const sky = useRef(new Animated.Value(0)).current;
-  const glow = useRef(new Animated.Value(0)).current;
-  const ring1 = useRef(new Animated.Value(0)).current;
-  const ring2 = useRef(new Animated.Value(0)).current;
-  const title = useRef(new Animated.Value(0)).current;
-  const tagline = useRef(new Animated.Value(0)).current;
-  const bar = useRef(new Animated.Value(0)).current;
-  const fade = useRef(new Animated.Value(1)).current;
-  const started = useRef(false);
+  const [progress] = useState(() => new Animated.Value(0));
+  const [markReady, setMarkReady] = useState(false);
 
   useEffect(() => {
-    if (!ready || started.current) return;
-    started.current = true;
-    // Hide the native splash only once this view is drawn underneath it.
-    SplashScreen.hideAsync().catch(() => {});
+    if (!ready || !markReady) return;
+    let mounted = true;
+    const transition = Animated.timing(progress, {
+      toValue: 1,
+      duration: DURATION,
+      easing: Easing.linear,
+      useNativeDriver: Platform.OS !== 'web',
+    });
 
-    const ripple = (v: Animated.Value, delay: number) =>
-      Animated.sequence([Animated.delay(delay), Animated.timing(v, { toValue: 1, duration: 1200, easing: Easing.out(Easing.cubic), useNativeDriver: true })]);
-    const rise = (v: Animated.Value, delay: number) =>
-      Animated.sequence([Animated.delay(delay), Animated.timing(v, { toValue: 1, duration: 480, easing: Easing.out(Easing.cubic), useNativeDriver: true })]);
+    const reveal = async () => {
+      const reduceMotion = await AccessibilityInfo.isReduceMotionEnabled().catch(() => false);
+      if (!mounted) return;
+      await SplashScreen.hideAsync().catch(() => {});
+      if (!mounted) return;
 
-    Animated.sequence([
-      Animated.parallel([
-        // Sky warms up and the sun glow swells behind the logo.
-        Animated.timing(sky, { toValue: 1, duration: 520, easing: Easing.out(Easing.quad), useNativeDriver: true }),
-        Animated.timing(glow, { toValue: 1, duration: 700, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
-        Animated.sequence([
-          Animated.timing(logoScale, { toValue: 0.9, duration: 170, easing: Easing.out(Easing.quad), useNativeDriver: true }),
-          Animated.spring(logoScale, { toValue: 1.08, friction: 4, tension: 110, useNativeDriver: true }),
-        ]),
-      ]),
-      Animated.parallel([
-        ripple(ring1, 0),
-        ripple(ring2, 240),
-        Animated.timing(logoLift, { toValue: -84, duration: 560, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
-        Animated.spring(logoScale, { toValue: 0.86, friction: 6, useNativeDriver: true }),
-        rise(title, 160),
-        rise(tagline, 340),
-        Animated.sequence([Animated.delay(420), Animated.timing(bar, { toValue: 1, duration: 650, easing: Easing.inOut(Easing.quad), useNativeDriver: true })]),
-      ]),
-      Animated.delay(420),
-      Animated.parallel([
-        Animated.timing(fade, { toValue: 0, duration: 380, easing: Easing.in(Easing.quad), useNativeDriver: true }),
-        Animated.timing(logoScale, { toValue: 1.1, duration: 380, easing: Easing.in(Easing.quad), useNativeDriver: true }),
-      ]),
-    ]).start(() => onDone());
-  }, [ready, logoScale, logoLift, sky, glow, ring1, ring2, title, tagline, bar, fade, onDone]);
+      if (reduceMotion) {
+        onDone();
+        return;
+      }
+      transition.start(({ finished }) => {
+        if (finished && mounted) onDone();
+      });
+    };
 
-  const ringStyle = (v: Animated.Value) => ({
-    opacity: v.interpolate({ inputRange: [0, 0.15, 1], outputRange: [0, 0.55, 0] }),
-    transform: [{ translateY: logoLift }, { scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.9, 2.4] }) }],
-  });
-  const rise = (v: Animated.Value) => ({
-    opacity: v,
-    transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [18, 0] }) }],
-  });
+    void reveal();
+    return () => {
+      mounted = false;
+      transition.stop();
+    };
+  }, [ready, markReady, onDone, progress]);
+
+  const logoLift = progress.interpolate({ inputRange: [0, 0.12, 0.44, 1], outputRange: [0, 0, -23, -23] });
 
   return (
-    <Animated.View style={[StyleSheet.absoluteFill, { opacity: fade, zIndex: 100, backgroundColor: SPLASH_BG }]} pointerEvents="none">
-      {/* Starts flat (same as the native splash), then a sunrise wash fades in. */}
-      <Animated.View style={[StyleSheet.absoluteFill, { opacity: sky }]}>
-        <LinearGradient colors={['#E3F6FD', SPLASH_BG, '#FFE6D2']} locations={[0, 0.5, 1]} style={StyleSheet.absoluteFill} />
+    <Animated.View
+      style={[styles.splash, { opacity: progress.interpolate({ inputRange: [0, 0.76, 1], outputRange: [1, 1, 0] }) }]}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      <Animated.View
+        style={[
+          styles.halo,
+          {
+            opacity: progress.interpolate({ inputRange: [0, 0.26, 0.74, 1], outputRange: [0, 0.8, 0.5, 0] }),
+            transform: [{ translateY: logoLift }, { scale: progress.interpolate({ inputRange: [0, 0.48, 1], outputRange: [0.65, 1, 1.16] }) }],
+          },
+        ]}
+      />
+      <Animated.View
+        style={[
+          styles.ring,
+          {
+            opacity: progress.interpolate({ inputRange: [0, 0.14, 0.5, 1], outputRange: [0, 0.55, 0, 0] }),
+            transform: [{ translateY: logoLift }, { scale: progress.interpolate({ inputRange: [0, 0.55, 1], outputRange: [0.75, 1.45, 1.45] }) }],
+          },
+        ]}
+      />
+      <Animated.View
+        style={{
+          transform: [
+            { translateY: logoLift },
+            { scale: progress.interpolate({ inputRange: [0, 0.23, 0.44, 1], outputRange: [1, 1.07, 0.98, 1.025] }) },
+          ],
+        }}
+      >
+        <Image
+          source={require('../../assets/images/splash-icon.png')}
+          resizeMode="contain"
+          style={styles.logo}
+          onLoadEnd={() => setMarkReady(true)}
+        />
       </Animated.View>
-      <View style={styles.center}>
-        <Animated.View
+      <View style={styles.wordmarkSlot}>
+        <Animated.Image
+          source={require('../../assets/images/brand-wordmark.png')}
+          resizeMode="contain"
           style={[
-            styles.glow,
+            styles.wordmark,
             {
-              opacity: glow.interpolate({ inputRange: [0, 1], outputRange: [0, 0.9] }),
-              transform: [{ translateY: logoLift }, { scale: glow.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }],
+              opacity: progress.interpolate({ inputRange: [0, 0.24, 0.48, 1], outputRange: [0, 0, 1, 1] }),
+              transform: [{ translateY: progress.interpolate({ inputRange: [0, 0.24, 0.48, 1], outputRange: [14, 14, 0, 0] }) }],
             },
           ]}
         />
-        <Animated.View style={[styles.ring, { borderColor: SKY }, ringStyle(ring1)]} />
-        <Animated.View style={[styles.ring, { borderColor: SUNSET }, ringStyle(ring2)]} />
-        <Animated.Image
-          source={require('../../assets/images/splash-icon.png')}
-          style={{ width: LOGO, height: LOGO, transform: [{ translateY: logoLift }, { scale: logoScale }] }}
-          resizeMode="contain"
-        />
-        <View style={[styles.text, { top: height / 2 + 52 }]}>
-          <Animated.Text style={[styles.title, rise(title)]}>My Destination</Animated.Text>
-          <Animated.View style={[styles.barWrap, { opacity: bar, transform: [{ scaleX: bar }] }]}>
-            <LinearGradient colors={[SKY, '#F9A825', SUNSET]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
-          </Animated.View>
-          <Animated.Text style={[styles.tagline, rise(tagline)]}>Hotels · Cabs · Weddings · Tours</Animated.Text>
-        </View>
       </View>
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  glow: { position: 'absolute', width: LOGO * 1.12, height: LOGO * 1.12, borderRadius: LOGO, backgroundColor: '#FFF1C9' },
-  ring: { position: 'absolute', width: LOGO, height: LOGO, borderRadius: LOGO / 2, borderWidth: 2 },
-  text: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
-  title: { color: '#B8360F', fontSize: 32, fontWeight: '900', letterSpacing: 0.5 },
-  barWrap: { width: 76, height: 4, borderRadius: 2, overflow: 'hidden', marginVertical: 10 },
-  tagline: { color: '#7A4A32', fontSize: 14, fontWeight: '600', letterSpacing: 1 },
+  splash: {
+    ...StyleSheet.absoluteFill,
+    zIndex: 100,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: SPLASH_BG,
+  },
+  halo: { position: 'absolute', width: 210, height: 210, borderRadius: 105, backgroundColor: colors.primarySoft },
+  ring: { position: 'absolute', width: 190, height: 190, borderRadius: 95, borderWidth: 1, borderColor: colors.coral },
+  logo: { width: LOGO_SIZE, height: LOGO_SIZE },
+  wordmarkSlot: { position: 'absolute', top: '50%', marginTop: 74, width: '78%', maxWidth: 270 },
+  wordmark: { width: '100%', aspectRatio: 925 / 132 },
 });

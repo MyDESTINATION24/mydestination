@@ -383,7 +383,7 @@ export default function Searching() {
 
 const styles = StyleSheet.create({
   pulseWrap: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
-  pulse: { position: 'absolute', width: 120, height: 120, borderRadius: 60, backgroundColor: colors.mint },
+  pulse: { position: 'absolute', width: 120, height: 120, borderRadius: 60, backgroundColor: colors.coral },
   car: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   sheet: { flex: 1, marginTop: -20, backgroundColor: colors.card, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl },
 });

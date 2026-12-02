@@ -239,7 +239,7 @@ export default function WeddingHome() {
         </WSection>
 
         {/* CTA */}
-        <LinearGradient colors={[W.primary, '#C2185B']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.cta}>
+        <LinearGradient colors={[W.primaryDark, W.primary]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.cta}>
           <T v="h2" color={colors.white} center>
             Ready to begin your journey?
           </T>

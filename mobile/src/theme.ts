@@ -1,9 +1,9 @@
-// Brand: the MY DESTINATION palm logo (deep green + mint).
+// MY DESTINATION brand colors.
 export const colors = {
-  primary: '#1E5B45',
-  primaryDark: '#123B2D',
-  primarySoft: '#E7F4EE',
-  mint: '#3FB68B',
+  primary: '#781C36',
+  primaryDark: '#461026',
+  primarySoft: '#F9E5E7',
+  coral: '#F28578',
   accent: '#F59E0B',
   danger: '#DC2626',
   dangerSoft: '#FEE2E2',
@@ -12,13 +12,13 @@ export const colors = {
   warning: '#D97706',
   warningSoft: '#FEF3C7',
   info: '#0284C7',
-  bg: '#F5FAF7',
+  bg: '#FFF7F2',
   card: '#FFFFFF',
-  text: '#13221B',
-  textMuted: '#5B6B63',
-  textFaint: '#94A39B',
-  border: '#E2EAE5',
-  overlay: 'rgba(10,20,15,0.55)',
+  text: '#301C24',
+  textMuted: '#705563',
+  textFaint: '#826977',
+  border: '#ECDCE0',
+  overlay: 'rgba(38,13,27,0.55)',
   white: '#FFFFFF',
   black: '#000000',
 };
@@ -35,11 +35,11 @@ export const serviceThemes: Record<string, { from: string; to: string; text: str
   teal: { from: '#14B8A6', to: '#059669', text: '#0D9488' },
 };
 
-export const radius = { sm: 8, md: 12, lg: 16, xl: 22, pill: 999 };
+export const radius = { sm: 10, md: 14, lg: 18, xl: 26, pill: 999 };
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28 };
 
 export const shadow = {
-  shadowColor: '#0B2A1E',
+  shadowColor: '#461026',
   shadowOpacity: 0.08,
   shadowRadius: 12,
   shadowOffset: { width: 0, height: 4 },

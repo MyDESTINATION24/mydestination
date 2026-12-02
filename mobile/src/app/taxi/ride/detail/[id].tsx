@@ -65,7 +65,7 @@ export default function RideDetail() {
         title={isParcel ? 'Parcel details' : 'Trip details'}
         subtitle={`#${String(r._id || r.rideId || id).slice(-8).toUpperCase()}`}
         right={
-          <Pressable hitSlop={10} onPress={() => Share.share({ message: `My Destination ${isParcel ? 'parcel' : 'trip'}: ${pickup} → ${drop} · ${rupees(r.fare)} · ${status}` })}>
+          <Pressable hitSlop={10} onPress={() => Share.share({ message: `MY DESTINATION ${isParcel ? 'parcel' : 'trip'}: ${pickup} → ${drop} · ${rupees(r.fare)} · ${status}` })}>
             <Share2 size={20} color={colors.text} />
           </Pressable>
         }

@@ -89,15 +89,15 @@ export default function WalletTab() {
                   </T>
                 </Row>
                 <Row gap={8}>
-                  <WalletIcon size={18} color="#CFE9DD" />
-                  <T v="small" color="#CFE9DD">
+                  <WalletIcon size={18} color={colors.primarySoft} />
+                  <T v="small" color={colors.primarySoft}>
                     Wallet balance
                   </T>
                 </Row>
                 <T style={{ fontSize: 38, fontWeight: '800', color: colors.white, marginTop: 6 }}>{rupees(balance, { decimals: true })}</T>
                 <Row style={{ marginTop: space.lg }} gap={space.lg}>
                   <View>
-                    <T v="tiny" color="#CFE9DD">
+                    <T v="tiny" color={colors.primarySoft}>
                       Total added
                     </T>
                     <T bold color={colors.white}>
@@ -105,7 +105,7 @@ export default function WalletTab() {
                     </T>
                   </View>
                   <View>
-                    <T v="tiny" color="#CFE9DD">
+                    <T v="tiny" color={colors.primarySoft}>
                       Total spent
                     </T>
                     <T bold color={colors.white}>

@@ -8,12 +8,12 @@ import { Badge, Button, Chip, Img, Row, T } from '@/components/ui';
 import { formatWeddingPrice } from '@/lib/weddingApi';
 import { colors, radius, shadow, space } from '@/theme';
 
-/** Wedding accents, as on the website (maroon + gold on blush). */
+/** Wedding uses the app palette with gold accents. */
 export const W = {
-  primary: '#9D313D',
-  primaryDark: '#7A2430',
-  soft: '#FFF5F6',
-  blush: '#FCE7EA',
+  primary: colors.primary,
+  primaryDark: colors.primaryDark,
+  soft: colors.bg,
+  blush: colors.primarySoft,
   gold: '#EAA221',
   goldDark: '#9A6700',
 };

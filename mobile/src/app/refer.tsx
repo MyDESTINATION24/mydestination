@@ -24,11 +24,11 @@ export default function Refer() {
   const code: string = d.code || user?.referralCode || '';
   const reward = program.data?.rewardAmount || 100;
   const afterBooking = program.data?.triggerType === 'first_booking';
-  const message = `Book hotels, cabs & weddings at great prices on My DESTINATION! 🎉 Use my referral code ${code} and earn rewards. Install now: ${playStoreLink(code)}`;
+  const message = `Book hotels, cabs & weddings at great prices on MY DESTINATION! 🎉 Use my referral code ${code} and earn rewards. Install now: ${playStoreLink(code)}`;
 
   const invite = async () => {
     if (!code) return toast('Your referral code is not ready yet', 'error');
-    await Share.share({ message, title: 'My DESTINATION' });
+    await Share.share({ message, title: 'MY DESTINATION' });
   };
 
   if (stats.loading) return <Loading />;

@@ -1,20 +1,19 @@
-import React, { useCallback, useEffect, useMemo, useRef } from 'react';
-import { Animated, Easing, RefreshControl, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import React, { useCallback, useMemo } from 'react';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
+import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Building2, Bus, Car, Compass, Heart, MapPin, Mountain, Plane, Sparkles } from 'lucide-react-native';
+import { ArrowUpRight, Building2, Bus, Car, Compass, Heart, MapPin, Mountain, Plane, Search, Sparkles } from 'lucide-react-native';
 import type { Banner } from '@/components/PromoBanners';
-import { Aurora, DawnScene, PAGE_BG } from '@/components/home/HomeBackdrop';
 import HomeBanners from '@/components/home/HomeBanners';
 import SwipeDeck, { DeckService } from '@/components/home/SwipeDeck';
 import { T } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { openLink } from '@/lib/links';
-import { useSiteTheme } from '@/lib/siteTheme';
 import { useApi } from '@/lib/useApi';
-import { serviceThemes } from '@/theme';
-
-/** Home = the website's phone home (frontend/src/app/shared/pages/SuperAppDashboard.jsx). */
+import { colors, radius, serviceThemes, space } from '@/theme';
 
 type Service = {
   _id?: string;
@@ -44,6 +43,7 @@ const ICONS: Record<string, DeckService['Icon']> = {
 
 // Bundled picture for seeded cards with no uploaded image (website: BUILTIN_IMAGES).
 const BUILTIN_IMAGES: Record<string, number | object> = { chardham: require('../../../assets/images/kedarnath.webp') };
+const MAX_CONTENT_WIDTH = 760;
 
 // Shown until the API answers, and if it fails (website: DEFAULT_APP_SERVICES).
 const DEFAULT_SERVICES: Service[] = [
@@ -75,21 +75,10 @@ const greeting = () => {
   return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
 };
 
-/** The 👋 waves once, like the website's keyframes. */
-function Wave() {
-  const r = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    Animated.timing(r, { toValue: 1, duration: 2400, easing: Easing.inOut(Easing.ease), useNativeDriver: true }).start();
-  }, [r]);
-  const rotate = r.interpolate({ inputRange: [0, 0.15, 0.3, 0.45, 0.6, 0.75, 1], outputRange: ['0deg', '18deg', '-8deg', '14deg', '-4deg', '8deg', '0deg'] });
-  return <Animated.Text style={{ fontSize: 22, transform: [{ rotate }] }}>👋</Animated.Text>;
-}
-
 export default function Home() {
   const { user } = useAuth();
-  const site = useSiteTheme();
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
+  const { width } = useWindowDimensions();
   const { data, refresh, refreshing } = useApi(async () => {
     const res = await api.get('/app-services');
     return res.data as { data: Service[]; settings?: any; banners?: Banner[] };
@@ -97,85 +86,96 @@ export default function Home() {
 
   const services = useMemo(() => (data?.data?.length ? data.data : DEFAULT_SERVICES).map(toCard), [data]);
   const banners = useMemo(() => (data?.banners || []).filter((b) => b?.image), [data]);
-  const settings = { greetingSubtitle: 'What are you looking for today?', sectionTitle: 'Explore Services', ...(data?.settings || {}) };
+  const settings = { greetingSubtitle: 'Where would you like to go?', sectionTitle: 'Explore services', ...(data?.settings || {}) };
   const name = String(user?.name || '').trim();
-  const firstName = name.split(' ')[0] || 'User';
+  const firstName = name.split(/\s+/)[0];
 
   const open = useCallback((s: { path?: string }) => openLink(s.path), []);
   const openBanner = useCallback((b: Banner) => openLink(b.link), []);
 
   return (
-    <View style={{ flex: 1, backgroundColor: PAGE_BG }}>
-      <Aurora width={width} height={height} />
-      <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: insets.top + 12, paddingBottom: 24 }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor="#64748B" />}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Greeting card on a drawn dawn scene */}
-        <View style={styles.header}>
-          <DawnScene />
-          <View style={styles.headerRow}>
-            <View style={[styles.avatar, { backgroundColor: site.surface }]}>
-              <T style={styles.avatarText}>{name ? name.charAt(0).toUpperCase() : 'U'}</T>
-            </View>
-            <View style={{ flex: 1 }}>
-              <View style={styles.greetRow}>
-                <Sparkles size={12} color="#059669" />
-                <T style={styles.greet}>{greeting().toUpperCase()}</T>
-              </View>
-              <View style={styles.hiRow}>
-                <T style={styles.hi} lines={1}>
-                  Hi, {firstName}!{' '}
-                </T>
-                <Wave />
-              </View>
-              <T style={styles.subtitle}>{settings.greetingSubtitle}</T>
-            </View>
-          </View>
+    <ScrollView
+      style={styles.page}
+      contentContainerStyle={[styles.content, { paddingTop: insets.top + space.md }]}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.primary} colors={[colors.primary]} />}
+      showsVerticalScrollIndicator={false}
+    >
+      <View style={styles.masthead}>
+        <View style={styles.brand}>
+          <Image source={require('../../../assets/images/logo.png')} contentFit="contain" style={styles.mark} />
+          <T v="h3" color={colors.primaryDark}>MY DESTINATION</T>
         </View>
+        <Pressable accessibilityRole="button" accessibilityLabel="Open profile" onPress={() => router.navigate('/(tabs)/profile')} style={styles.profile}>
+          <T v="small" bold color={colors.primary}>{firstName ? Array.from(firstName)[0]?.toUpperCase() : 'U'}</T>
+        </Pressable>
+      </View>
 
-        {/* Section title */}
-        <View style={styles.sectionRow}>
-          <Compass size={26} color={site.surface} />
-          <T style={styles.section}>{settings.sectionTitle}</T>
+      <View style={styles.hero}>
+        <Image source={BUILTIN_IMAGES.chardham} contentFit="cover" contentPosition="center" style={StyleSheet.absoluteFill} />
+        <LinearGradient
+          colors={['rgba(52,13,31,0.98)', 'rgba(70,16,38,0.78)', 'rgba(70,16,38,0.58)']}
+          start={{ x: 0, y: 0.5 }}
+          end={{ x: 1, y: 0.5 }}
+          style={StyleSheet.absoluteFill}
+        />
+        <T v="small" color={colors.primarySoft}>{firstName ? greeting() + ', ' + firstName : greeting()}</T>
+        <T v="h1" color={colors.white} style={styles.headline}>{settings.greetingSubtitle}</T>
+        <Pressable
+          onPress={() => router.push('/hotels/search')}
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.search, pressed && { opacity: 0.86 }]}
+        >
+          <Search size={19} color={colors.primary} />
+          <T v="small" bold style={{ flex: 1 }}>Search hotels and destinations</T>
+          <ArrowUpRight size={18} color={colors.primary} />
+        </Pressable>
+      </View>
+
+      <View style={styles.quickLinks}>
+        {QUICK_LINKS.map(({ title, path, Icon }) => (
+          <Pressable
+            key={path}
+            accessibilityRole="button"
+            onPress={() => router.push(path)}
+            style={({ pressed }) => [styles.quickLink, pressed && { backgroundColor: colors.primarySoft }]}
+          >
+            <View style={styles.quickIcon}><Icon size={21} color={colors.primary} /></View>
+            <T v="small" bold center>{title}</T>
+          </Pressable>
+        ))}
+      </View>
+
+      <T v="h2" style={styles.section}>{settings.sectionTitle}</T>
+      <SwipeDeck services={services} onOpen={open} />
+
+      {banners.length ? (
+        <View style={styles.banners}>
+          <HomeBanners banners={banners} width={Math.min(width, MAX_CONTENT_WIDTH) - 2 * (space.lg + space.md)} onOpen={openBanner} />
         </View>
-
-        <SwipeDeck services={services} onOpen={open} />
-
-        {banners.length ? (
-          <View style={{ marginTop: 8, marginHorizontal: 12 }}>
-            {/* page padding 16 + deck inset 12 on each side, like the website */}
-            <HomeBanners banners={banners} width={width - 56} onOpen={openBanner} />
-          </View>
-        ) : null}
-      </ScrollView>
-    </View>
+      ) : null}
+    </ScrollView>
   );
 }
 
+const QUICK_LINKS = [
+  { title: 'Hotels', path: '/hotels', Icon: Building2 },
+  { title: 'Taxi', path: '/taxi', Icon: Car },
+  { title: 'Weddings', path: '/wedding', Icon: Heart },
+] as const;
+
 const styles = StyleSheet.create({
-  header: {
-    marginBottom: 24,
-    borderRadius: 24,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.7)',
-    overflow: 'hidden',
-    backgroundColor: '#FDEEE0',
-    shadowColor: '#0F172A',
-    shadowOpacity: 0.12,
-    shadowRadius: 20,
-    shadowOffset: { width: 0, height: 12 },
-    elevation: 4,
-  },
-  headerRow: { flexDirection: 'row', alignItems: 'center', gap: 16, padding: 16 },
-  avatar: { width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { color: '#FFFFFF', fontSize: 20, fontWeight: '600' },
-  greetRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  greet: { fontSize: 11, fontWeight: '900', letterSpacing: 1.98, color: '#059669' },
-  hiRow: { flexDirection: 'row', alignItems: 'center', marginTop: 2 },
-  hi: { fontSize: 24, fontFamily: 'Inter_900Black', color: '#0F172A', letterSpacing: -0.6, flexShrink: 1 },
-  subtitle: { fontSize: 13, fontWeight: '500', color: '#64748B' },
-  sectionRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 20 },
-  section: { fontSize: 20, fontFamily: 'Inter_900Black', color: '#0F172A', letterSpacing: -0.5 },
+  page: { flex: 1, backgroundColor: colors.bg },
+  content: { width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center', paddingHorizontal: space.lg, paddingBottom: space.xxl },
+  masthead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md, marginBottom: space.lg },
+  brand: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  mark: { width: 38, height: 38 },
+  profile: { width: 44, height: 44, borderRadius: radius.pill, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  hero: { borderRadius: radius.xl, padding: space.xl, overflow: 'hidden', backgroundColor: colors.primaryDark },
+  headline: { fontSize: 30, lineHeight: 36, marginTop: space.xs, marginBottom: space.lg, maxWidth: 460 },
+  search: { width: '100%', maxWidth: 420, minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.bg, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm },
+  quickLinks: { flexDirection: 'row', gap: space.sm, marginTop: space.md, marginBottom: space.xl },
+  quickLink: { flex: 1, alignItems: 'center', backgroundColor: colors.card, paddingVertical: space.sm, gap: space.xs, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border },
+  quickIcon: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.primarySoft },
+  section: { marginBottom: space.md },
+  banners: { marginTop: space.sm, marginHorizontal: space.md },
 });

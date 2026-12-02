@@ -33,6 +33,7 @@ export default function OtpInput({
         value={value}
         onChangeText={(text) => onChange(text.replace(/\D/g, '').slice(0, length))}
         keyboardType="number-pad"
+        accessibilityLabel={`${length}-digit verification code`}
         textContentType="oneTimeCode"
         autoComplete="sms-otp"
         maxLength={length}
@@ -55,8 +56,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  filled: { borderColor: colors.coral, backgroundColor: colors.primarySoft },
   active: { borderColor: colors.primary },
-  filled: { borderColor: colors.mint, backgroundColor: colors.primarySoft },
   digit: { fontSize: 22, fontWeight: '800', color: colors.text },
   hidden: { position: 'absolute', opacity: 0, width: 1, height: 1 },
 });

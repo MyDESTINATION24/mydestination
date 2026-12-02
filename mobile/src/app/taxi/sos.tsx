@@ -79,7 +79,7 @@ export default function SOS() {
       toast('SOS sent to the safety center', 'success');
       if (contacts.length) {
         const where = coords ? `https://maps.google.com/?q=${coords[1]},${coords[0]}` : '';
-        const body = encodeURIComponent(`EMERGENCY: I need help. ${ride.rideId ? `I'm on a My Destination ride (${ride.pickup} to ${ride.drop}). ` : ''}${where}`);
+        const body = encodeURIComponent(`EMERGENCY: I need help. ${ride.rideId ? `I'm on a MY DESTINATION ride (${ride.pickup} to ${ride.drop}). ` : ''}${where}`);
         Linking.openURL(`sms:${contacts.map((c) => c.phone).join(',')}?body=${body}`).catch(() => {});
       }
     } catch (e) {

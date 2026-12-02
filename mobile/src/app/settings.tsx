@@ -70,7 +70,7 @@ export default function Settings() {
           <ListItem title={deleting ? 'Deleting…' : 'Delete account'} subtitle="Permanently remove your account and data" left={<Trash2 size={18} color={colors.danger} />} danger onPress={deleting ? undefined : deleteAccount} />
         </Card>
         <T v="tiny" center style={{ marginTop: space.xl }}>
-          My Destination · version 2.0.0
+          MY DESTINATION · version 2.0.0
         </T>
       </Screen>
     </View>

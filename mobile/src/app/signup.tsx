@@ -111,7 +111,7 @@ export default function Signup() {
       if (!res?.token) throw { message: res?.message || 'Signup failed' };
       await storage.remove(KEYS.referral);
       await signIn(res.token, res.user || null);
-      toast('Welcome to My Destination!', 'success');
+      toast('Welcome to MY DESTINATION!', 'success');
       router.replace('/(tabs)');
     } catch (e) {
       setError(errorMessage(e, 'Invalid OTP'));

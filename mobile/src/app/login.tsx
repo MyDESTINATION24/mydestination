@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Phone } from 'lucide-react-native';
 import AuthShell from '@/components/AuthShell';
@@ -10,7 +10,7 @@ import { authApi } from '@/lib/authApi';
 import { errorMessage } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { KEYS, storage } from '@/lib/storage';
-import { colors } from '@/theme';
+import { colors, radius, space } from '@/theme';
 
 const RESEND_SECONDS = 120;
 
@@ -116,38 +116,39 @@ export default function Login() {
         value={phone}
         onChangeText={(v) => setPhone(v.replace(/\D/g, '').slice(0, 10))}
         keyboardType="number-pad"
+        autoComplete="tel-national"
         placeholder="10-digit mobile number"
         maxLength={10}
         left={
-          <Row gap={6}>
-            <Phone size={18} color={colors.textMuted} />
-            <T bold>+91</T>
+          <Row gap={5} style={styles.dialCode}>
+            <Phone size={16} color={colors.primary} />
+            <T v="small" bold color={colors.primary}>+91</T>
           </Row>
         }
         error={error}
         onSubmitEditing={sendOtp}
       />
       <Button title="Get OTP" onPress={sendOtp} loading={loading} />
-      <View style={{ alignItems: 'center', marginTop: 24 }}>
-        <Row gap={4}>
-          <T v="small">New to My Destination?</T>
-          <Pressable onPress={() => router.push({ pathname: '/signup', params: { phone } })}>
+      <View style={styles.account}>
+        <Row gap={4} style={{ flexWrap: 'wrap', justifyContent: 'center' }}>
+          <T v="small">New to MY DESTINATION?</T>
+          <Pressable hitSlop={10} accessibilityRole="link" onPress={() => router.push({ pathname: '/signup', params: { phone } })}>
             <T v="small" color={colors.primary} bold>
               Create account
             </T>
           </Pressable>
         </Row>
       </View>
-      <T v="tiny" center style={{ marginTop: 32 }}>
+      <T v="tiny" center style={{ marginTop: space.lg }}>
         By continuing you agree to our Terms and Privacy Policy.
       </T>
       <Row style={{ justifyContent: 'center', marginTop: 6 }} gap={16}>
-        <Pressable onPress={() => router.push('/legal/terms')}>
+        <Pressable accessibilityRole="link" hitSlop={8} onPress={() => router.push('/legal/terms')}>
           <T v="tiny" color={colors.primary} bold>
             Terms
           </T>
         </Pressable>
-        <Pressable onPress={() => router.push('/legal/privacy')}>
+        <Pressable accessibilityRole="link" hitSlop={8} onPress={() => router.push('/legal/privacy')}>
           <T v="tiny" color={colors.primary} bold>
             Privacy
           </T>
@@ -156,3 +157,8 @@ export default function Login() {
     </AuthShell>
   );
 }
+
+const styles = StyleSheet.create({
+  dialCode: { backgroundColor: colors.primarySoft, paddingHorizontal: space.sm, paddingVertical: space.xs, borderRadius: radius.sm },
+  account: { alignItems: 'center', marginTop: space.lg, paddingVertical: space.md, paddingHorizontal: space.sm, borderRadius: radius.md, backgroundColor: colors.bg },
+});

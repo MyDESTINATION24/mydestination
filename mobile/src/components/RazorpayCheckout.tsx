@@ -25,7 +25,7 @@ export default function RazorpayCheckout({
     key: order.keyId,
     amount: order.amount,
     currency: order.currency || 'INR',
-    name: order.name || 'My Destination',
+    name: order.name || 'MY DESTINATION',
     description: order.description || 'Payment',
     order_id: order.orderId,
     prefill: order.prefill || {},

@@ -122,7 +122,7 @@ export default function ParcelDetails() {
           <T v="h3">Receiver</T>
           <Row gap={6}>
             <T v="small">Same as sender</T>
-            <Switch value={selfReceiver} onValueChange={setSelfReceiver} trackColor={{ true: colors.mint, false: colors.border }} thumbColor={colors.white} />
+            <Switch value={selfReceiver} onValueChange={setSelfReceiver} trackColor={{ true: colors.primary, false: colors.border }} thumbColor={colors.white} />
           </Row>
         </Row>
         {!selfReceiver ? (

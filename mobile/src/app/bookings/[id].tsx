@@ -89,7 +89,7 @@ export default function BookingDetail() {
             hitSlop={10}
             onPress={() =>
               Share.share({
-                message: `My stay at ${p.propertyName || 'My Destination'}: ${prettyDate(b.checkInDate)} – ${prettyDate(b.checkOutDate)}. Booking #${b.bookingId || b._id}`,
+                message: `My stay at ${p.propertyName || 'MY DESTINATION'}: ${prettyDate(b.checkInDate)} – ${prettyDate(b.checkOutDate)}. Booking #${b.bookingId || b._id}`,
               })
             }
           >

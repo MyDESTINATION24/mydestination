@@ -185,7 +185,7 @@ export default function PropertyDetail() {
             </Pressable>
             <Row gap={10}>
               <Pressable
-                onPress={() => Share.share({ message: `${property.propertyName} on My Destination: ${SITE_URL}/hotel/${property._id}` })}
+                onPress={() => Share.share({ message: `${property.propertyName} on MY DESTINATION: ${SITE_URL}/hotel/${property._id}` })}
                 style={styles.round}
               >
                 <Share2 size={18} color={colors.white} />

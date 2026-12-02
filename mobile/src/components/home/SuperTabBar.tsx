@@ -21,7 +21,7 @@ const ITEMS = [
 
 type BottomTabBarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tabBar']>>[0];
 
-const IDLE = '#94A3B8'; // slate-400
+const IDLE = colors.textMuted;
 
 export type TabName = (typeof ITEMS)[number]['name'];
 
@@ -79,9 +79,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-around',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.card,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: colors.border,
     paddingTop: 6,
     paddingHorizontal: 4,
     shadowColor: '#000',
@@ -90,8 +90,8 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: -8 },
     elevation: 8,
   },
-  item: { minWidth: 64, alignItems: 'center', gap: 2, paddingVertical: 2 },
-  iconBox: { width: 52, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  item: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', gap: 2, paddingVertical: 3 },
+  iconBox: { width: '82%', maxWidth: 52, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   iconBoxActive: { backgroundColor: colors.primarySoft },
   label: { fontSize: 10, fontWeight: '700', letterSpacing: 0.3 },
 });

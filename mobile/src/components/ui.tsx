@@ -96,7 +96,7 @@ export function Header({
             style={styles.iconBtn}
             accessibilityLabel="Back"
           >
-            <ArrowLeft size={22} color={colors.text} />
+            <ArrowLeft size={20} color={colors.primary} />
           </Pressable>
         ) : (
           <View style={{ width: 8 }} />
@@ -214,6 +214,7 @@ export function Button({
         style,
       ]}
       accessibilityRole="button"
+      accessibilityState={{ disabled: !!off, busy: !!loading }}
     >
       {loading ? (
         <ActivityIndicator color={palette.fg} />
@@ -235,6 +236,7 @@ export function Field({
   style,
   ...props
 }: TextInputProps & { label?: string; error?: string; left?: React.ReactNode; right?: React.ReactNode }) {
+  const [focused, setFocused] = React.useState(false);
   return (
     <View style={[{ marginBottom: space.md }, style as any]}>
       {label ? (
@@ -242,19 +244,22 @@ export function Field({
           {label}
         </T>
       ) : null}
-      <View style={[styles.input, error ? { borderColor: colors.danger } : null, props.multiline && { minHeight: 96, alignItems: 'flex-start' }]}>
+      <View style={[styles.input, focused && styles.inputFocused, error && styles.inputError, props.multiline && { minHeight: 96, alignItems: 'flex-start' }]}>
         {left}
         <TextInput
+          accessibilityLabel={label}
           placeholderTextColor={colors.textFaint}
           {...props}
+          onFocus={(event) => { setFocused(true); props.onFocus?.(event); }}
+          onBlur={(event) => { setFocused(false); props.onBlur?.(event); }}
           style={[{ flex: 1, fontSize: 15, color: colors.text, paddingVertical: 12 }, props.multiline && { textAlignVertical: 'top' }]}
         />
         {right}
       </View>
       {error ? (
-        <T v="tiny" color={colors.danger} style={{ marginTop: 4 }}>
+        <Text accessibilityLiveRegion="polite" style={[font.small, { color: colors.danger, marginTop: 6 }]}>
           {error}
-        </T>
+        </Text>
       ) : null}
     </View>
   );
@@ -488,17 +493,19 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.border,
   },
-  iconBtn: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
+  iconBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   button: {
-    height: 52,
+    minHeight: 52,
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: space.lg,
+    paddingVertical: space.sm,
     borderWidth: 1.5,
   },
-  buttonSmall: { height: 38, paddingHorizontal: space.md, borderRadius: radius.sm },
+  buttonSmall: { minHeight: 38, paddingHorizontal: space.md, borderRadius: radius.sm },
   input: {
+    minHeight: 50,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
@@ -508,6 +515,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     paddingHorizontal: space.md,
   },
+  inputFocused: { borderColor: colors.primary, backgroundColor: colors.bg },
+  inputError: { borderColor: colors.danger, backgroundColor: colors.dangerSoft },
   chip: {
     paddingHorizontal: 14,
     paddingVertical: 8,

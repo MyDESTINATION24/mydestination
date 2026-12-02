@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "My Destination",
+    "name": "MY DESTINATION",
     "slug": "mydestination",
     "version": "2.0.0",
     "orientation": "portrait",
@@ -14,9 +14,9 @@
     "android": {
       "package": "com.mydestination.user",
       "adaptiveIcon": {
-        "backgroundColor": "#FFFFFF",
+        "backgroundColor": "#FFF7F2",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "monochromeImage": "./assets/images/android-icon-foreground.png"
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "permissions": [
         "ACCESS_FINE_LOCATION",
@@ -110,7 +110,7 @@
         {
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 200,
-          "backgroundColor": "#FFF8EF"
+          "backgroundColor": "#FFF7F2"
         }
       ],
       "expo-secure-store",
@@ -120,7 +120,7 @@
         "expo-notifications",
         {
           "icon": "./assets/images/notification-icon.png",
-          "color": "#F2551F",
+          "color": "#781C36",
           "defaultChannel": "default"
         }
       ],

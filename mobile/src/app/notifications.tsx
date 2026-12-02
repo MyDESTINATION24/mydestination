@@ -103,7 +103,7 @@ export default function Notifications() {
                   setSelecting(true);
                   setSelected([item._id]);
                 }}
-                style={[styles.item, !item.isRead && { borderLeftColor: colors.mint, borderLeftWidth: 3 }]}
+                style={[styles.item, !item.isRead && { borderLeftColor: colors.coral, borderLeftWidth: 3 }]}
               >
                 {selecting ? (
                   isSel ? <CheckCircle2 size={20} color={colors.primary} /> : <Circle size={20} color={colors.border} />
@@ -113,7 +113,7 @@ export default function Notifications() {
                   </View>
                 )}
                 <View style={{ flex: 1 }}>
-                  <T bold>{item.title || 'My Destination'}</T>
+                  <T bold>{item.title || 'MY DESTINATION'}</T>
                   <T v="small">{item.body || item.message}</T>
                   <T v="tiny" style={{ marginTop: 4 }}>
                     {timeAgo(item.createdAt)}

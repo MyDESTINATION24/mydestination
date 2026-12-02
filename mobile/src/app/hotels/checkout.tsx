@@ -90,9 +90,9 @@ export default function HotelCheckout() {
       <Header title="Review & pay" />
       <Screen
         footer={
-          <Row>
-            <View style={{ flex: 1 }}>
-              <T v="h2">{rupees(method === 'pay_at_hotel' ? total : a.remaining)}</T>
+          <Row style={{ flexWrap: 'wrap' }}>
+            <View style={{ flex: 1, minWidth: 110 }}>
+              <T v="h2" color={colors.primary}>{rupees(method === 'pay_at_hotel' ? total : a.remaining)}</T>
               <T v="tiny">{method === 'pay_at_hotel' ? 'Pay at the hotel' : a.remaining <= 0 ? 'Covered by wallet' : 'To pay now'}</T>
             </View>
             <Button title={method === 'pay_at_hotel' ? 'Confirm booking' : 'Pay & book'} onPress={confirm} loading={loading} style={{ paddingHorizontal: space.xl }} />
@@ -202,7 +202,7 @@ export default function HotelCheckout() {
               value={useWallet && method !== 'pay_at_hotel'}
               disabled={balance <= 0 || method === 'pay_at_hotel'}
               onValueChange={setUseWallet}
-              trackColor={{ true: colors.mint, false: colors.border }}
+              trackColor={{ true: colors.primary, false: colors.border }}
               thumbColor={colors.white}
             />
           </Row>
