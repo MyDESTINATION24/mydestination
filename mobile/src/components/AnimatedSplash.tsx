@@ -1,17 +1,30 @@
 ﻿import React, { useEffect, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Image, Platform, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Image, Platform, StyleSheet, useWindowDimensions } from 'react-native';
 import * as SplashScreen from 'expo-splash-screen';
 import { colors } from '@/theme';
 
 export const SPLASH_BG = colors.bg;
-const LOGO_SIZE = 200;
-const DURATION = 1500;
+const DURATION = 1600;
+// brand-lockup.png: emblem + "MY DESTINATION" + "अतिथि देवो भवः", 925 × 532.
+const LOCKUP_RATIO = 532 / 925;
 
+/**
+ * The full brand lockup, centred, picking up from the native splash (same image
+ * and size): a soft glow and a gentle breath, then the whole splash fades into the app. Sizes are exact pixels from the screen width
+ * (percentage sizes inside absolute views don't resolve on Android, which drew
+ * the wordmark at its natural 925 px and cut it off).
+ */
 export default function AnimatedSplash({ ready, onDone }: { ready: boolean; onDone: () => void }) {
+  const { width } = useWindowDimensions();
   const [progress] = useState(() => new Animated.Value(0));
   const [markReady, setMarkReady] = useState(false);
 
-  // Safety net: if the logo's onLoadEnd never fires, don't keep the app on the splash.
+  // 280 dp = the native splash imageWidth in app.json, so the handover is seamless.
+  const lockupW = Math.round(Math.min(280, width * 0.8));
+  const lockupH = Math.round(lockupW * LOCKUP_RATIO);
+  const halo = Math.round(lockupW * 0.72);
+
+  // Safety net: if the image's onLoadEnd never fires, don't keep the app on the splash.
   useEffect(() => {
     const t = setTimeout(() => setMarkReady(true), 1500);
     return () => clearTimeout(t);
@@ -32,7 +45,6 @@ export default function AnimatedSplash({ ready, onDone }: { ready: boolean; onDo
       if (!mounted) return;
       await SplashScreen.hideAsync().catch(() => {});
       if (!mounted) return;
-
       if (reduceMotion) {
         onDone();
         return;
@@ -49,61 +61,41 @@ export default function AnimatedSplash({ ready, onDone }: { ready: boolean; onDo
     };
   }, [ready, markReady, onDone, progress]);
 
-  const logoLift = progress.interpolate({ inputRange: [0, 0.12, 0.44, 1], outputRange: [0, 0, -23, -23] });
-
   return (
     <Animated.View
-      style={[styles.splash, { opacity: progress.interpolate({ inputRange: [0, 0.76, 1], outputRange: [1, 1, 0] }) }]}
+      style={[styles.splash, { opacity: progress.interpolate({ inputRange: [0, 0.8, 1], outputRange: [1, 1, 0] }) }]}
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
+      {/* Soft glow behind the emblem (upper part of the lockup). */}
       <Animated.View
         style={[
           styles.halo,
           {
-            opacity: progress.interpolate({ inputRange: [0, 0.26, 0.74, 1], outputRange: [0, 0.8, 0.5, 0] }),
-            transform: [{ translateY: logoLift }, { scale: progress.interpolate({ inputRange: [0, 0.48, 1], outputRange: [0.65, 1, 1.16] }) }],
-          },
-        ]}
-      />
-      <Animated.View
-        style={[
-          styles.ring,
-          {
-            opacity: progress.interpolate({ inputRange: [0, 0.14, 0.5, 1], outputRange: [0, 0.55, 0, 0] }),
-            transform: [{ translateY: logoLift }, { scale: progress.interpolate({ inputRange: [0, 0.55, 1], outputRange: [0.75, 1.45, 1.45] }) }],
+            width: halo,
+            height: halo,
+            borderRadius: halo / 2,
+            marginTop: -lockupH * 0.28,
+            opacity: progress.interpolate({ inputRange: [0, 0.3, 0.8, 1], outputRange: [0, 0.9, 0.6, 0] }),
+            transform: [{ scale: progress.interpolate({ inputRange: [0, 0.45, 1], outputRange: [0.7, 1, 1.12] }) }],
           },
         ]}
       />
       <Animated.View
         style={{
-          transform: [
-            { translateY: logoLift },
-            { scale: progress.interpolate({ inputRange: [0, 0.23, 0.44, 1], outputRange: [1, 1.07, 0.98, 1.025] }) },
-          ],
+          // Starts exactly like the native splash (visible, same size), then a gentle breath.
+          transform: [{ scale: progress.interpolate({ inputRange: [0, 0.3, 0.6, 1], outputRange: [1, 1.05, 1, 1.02] }) }],
         }}
       >
         <Image
-          source={require('../../assets/images/splash-icon.png')}
+          source={require('../../assets/images/brand-lockup.png')}
           resizeMode="contain"
-          style={styles.logo}
+          style={{ width: lockupW, height: lockupH }}
           onLoadEnd={() => setMarkReady(true)}
+          accessibilityLabel="MY DESTINATION"
         />
       </Animated.View>
-      <View style={styles.wordmarkSlot}>
-        <Animated.Image
-          source={require('../../assets/images/brand-wordmark.png')}
-          resizeMode="contain"
-          style={[
-            styles.wordmark,
-            {
-              opacity: progress.interpolate({ inputRange: [0, 0.24, 0.48, 1], outputRange: [0, 0, 1, 1] }),
-              transform: [{ translateY: progress.interpolate({ inputRange: [0, 0.24, 0.48, 1], outputRange: [14, 14, 0, 0] }) }],
-            },
-          ]}
-        />
-      </View>
     </Animated.View>
   );
 }
@@ -116,9 +108,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: SPLASH_BG,
   },
-  halo: { position: 'absolute', width: 210, height: 210, borderRadius: 105, backgroundColor: colors.primarySoft },
-  ring: { position: 'absolute', width: 190, height: 190, borderRadius: 95, borderWidth: 1, borderColor: colors.coral },
-  logo: { width: LOGO_SIZE, height: LOGO_SIZE },
-  wordmarkSlot: { position: 'absolute', top: '50%', marginTop: 74, width: '78%', maxWidth: 270 },
-  wordmark: { width: '100%', aspectRatio: 925 / 132 },
+  halo: { position: 'absolute', backgroundColor: colors.primarySoft },
 });
