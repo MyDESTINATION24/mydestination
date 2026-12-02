@@ -12,6 +12,7 @@ import { listOf, taxi } from '@/lib/taxi/api';
 import { defaultPackageFor, getRental, setRental } from '@/lib/taxi/rentalStore';
 import { useCurrentPlace } from '@/lib/taxi/useCurrentPlace';
 import { colors, rupees, space } from '@/theme';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 const sid = (v: any) => String(v?._id || v?.id || v || '');
 
@@ -205,32 +206,34 @@ export default function RentalVehicle() {
       </Screen>
 
       <Modal visible={quoteOpen} animationType="slide" onRequestClose={() => setQuoteOpen(false)}>
-        <SafeAreaView style={{ flex: 1, backgroundColor: colors.card }}>
-          <Row style={{ justifyContent: 'space-between', padding: space.lg }}>
-            <T v="h2">Custom quote</T>
-            <Pressable onPress={() => setQuoteOpen(false)} hitSlop={10}>
-              <X size={22} color={colors.text} />
-            </Pressable>
-          </Row>
-          <Screen footer={<Button title="Send request" loading={sending} onPress={sendQuote} />}>
-            <Field label="Hours needed" keyboardType="number-pad" value={quote.hours} onChangeText={(x) => setQuote((q) => ({ ...q, hours: x.replace(/\D/g, '') }))} />
-            <Field label="Pickup location" value={quote.pickupLocation} onChangeText={(x) => setQuote((q) => ({ ...q, pickupLocation: x }))} />
-            <Field label="Drop location" value={quote.dropLocation} onChangeText={(x) => setQuote((q) => ({ ...q, dropLocation: x }))} />
-            <Row>
-              <Field style={{ flex: 1 }} label="Seats" keyboardType="number-pad" value={quote.seats} onChangeText={(x) => setQuote((q) => ({ ...q, seats: x.replace(/\D/g, '') }))} />
-              <Field style={{ flex: 1 }} label="Bags" keyboardType="number-pad" value={quote.luggage} onChangeText={(x) => setQuote((q) => ({ ...q, luggage: x.replace(/\D/g, '') }))} />
+        <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+          <SafeAreaView style={{ flex: 1, backgroundColor: colors.card }}>
+            <Row style={{ justifyContent: 'space-between', padding: space.lg }}>
+              <T v="h2">Custom quote</T>
+              <Pressable onPress={() => setQuoteOpen(false)} hitSlop={10}>
+                <X size={22} color={colors.text} />
+              </Pressable>
             </Row>
-            <Field label="Start (YYYY-MM-DD HH:MM)" value={quote.pickupDateTime} onChangeText={(x) => setQuote((q) => ({ ...q, pickupDateTime: x.replace(' ', 'T') }))} placeholder="2026-12-20 10:00" />
-            <Field label="End (YYYY-MM-DD HH:MM)" value={quote.returnDateTime} onChangeText={(x) => setQuote((q) => ({ ...q, returnDateTime: x.replace(' ', 'T') }))} placeholder="2026-12-22 18:00" />
-            <Field label="Name" value={quote.name} onChangeText={(x) => setQuote((q) => ({ ...q, name: x }))} />
-            <Field label="Phone" keyboardType="number-pad" value={quote.phone} onChangeText={(x) => setQuote((q) => ({ ...q, phone: x.replace(/\D/g, '').slice(0, 10) }))} />
-            <Field label="Email" keyboardType="email-address" autoCapitalize="none" value={quote.email} onChangeText={(x) => setQuote((q) => ({ ...q, email: x }))} />
-            <Field label="Special requirements" multiline value={quote.notes} onChangeText={(x) => setQuote((q) => ({ ...q, notes: x }))} />
-            <Row gap={6}>
-              <Chip label={v.name} active />
-            </Row>
-          </Screen>
-        </SafeAreaView>
+            <Screen footer={<Button title="Send request" loading={sending} onPress={sendQuote} />}>
+              <Field label="Hours needed" keyboardType="number-pad" value={quote.hours} onChangeText={(x) => setQuote((q) => ({ ...q, hours: x.replace(/\D/g, '') }))} />
+              <Field label="Pickup location" value={quote.pickupLocation} onChangeText={(x) => setQuote((q) => ({ ...q, pickupLocation: x }))} />
+              <Field label="Drop location" value={quote.dropLocation} onChangeText={(x) => setQuote((q) => ({ ...q, dropLocation: x }))} />
+              <Row>
+                <Field style={{ flex: 1 }} label="Seats" keyboardType="number-pad" value={quote.seats} onChangeText={(x) => setQuote((q) => ({ ...q, seats: x.replace(/\D/g, '') }))} />
+                <Field style={{ flex: 1 }} label="Bags" keyboardType="number-pad" value={quote.luggage} onChangeText={(x) => setQuote((q) => ({ ...q, luggage: x.replace(/\D/g, '') }))} />
+              </Row>
+              <Field label="Start (YYYY-MM-DD HH:MM)" value={quote.pickupDateTime} onChangeText={(x) => setQuote((q) => ({ ...q, pickupDateTime: x.replace(' ', 'T') }))} placeholder="2026-12-20 10:00" />
+              <Field label="End (YYYY-MM-DD HH:MM)" value={quote.returnDateTime} onChangeText={(x) => setQuote((q) => ({ ...q, returnDateTime: x.replace(' ', 'T') }))} placeholder="2026-12-22 18:00" />
+              <Field label="Name" value={quote.name} onChangeText={(x) => setQuote((q) => ({ ...q, name: x }))} />
+              <Field label="Phone" keyboardType="number-pad" value={quote.phone} onChangeText={(x) => setQuote((q) => ({ ...q, phone: x.replace(/\D/g, '').slice(0, 10) }))} />
+              <Field label="Email" keyboardType="email-address" autoCapitalize="none" value={quote.email} onChangeText={(x) => setQuote((q) => ({ ...q, email: x }))} />
+              <Field label="Special requirements" multiline value={quote.notes} onChangeText={(x) => setQuote((q) => ({ ...q, notes: x }))} />
+              <Row gap={6}>
+                <Chip label={v.name} active />
+              </Row>
+            </Screen>
+          </SafeAreaView>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );

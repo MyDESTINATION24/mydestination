@@ -31,6 +31,7 @@ import {
 } from '@/lib/taxi/pricing';
 import { getTrip, setTrip } from '@/lib/taxi/store';
 import { colors, radius, shadow, space } from '@/theme';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
@@ -449,48 +450,50 @@ export default function SelectVehicle() {
 
       {/* Coupons */}
       <Modal visible={couponOpen} transparent animationType="slide" onRequestClose={() => setCouponOpen(false)}>
-        <Pressable style={styles.backdrop} onPress={() => setCouponOpen(false)}>
-          <Pressable style={styles.modal} onPress={() => {}}>
-            <Row style={{ justifyContent: 'space-between', marginBottom: space.md }}>
-              <T v="h2">Coupons</T>
-              <Pressable onPress={() => setCouponOpen(false)} hitSlop={10}>
-                <X size={22} color={colors.text} />
-              </Pressable>
-            </Row>
-            <Row>
-              <TextInput value={promoInput} onChangeText={(t) => setPromoInput(t.toUpperCase())} placeholder="Enter coupon code" placeholderTextColor={colors.textFaint} style={styles.promoInput} autoCapitalize="characters" />
-              <Button title="Apply" small loading={!!applying && applying === promoInput.trim().toUpperCase()} onPress={() => applyPromo(promoInput)} />
-            </Row>
-            {applied ? (
-              <Pressable
-                onPress={() => {
-                  setApplied(null);
-                  setPromoMsg(null);
-                }}
-              >
-                <T v="small" color={colors.danger} style={{ marginTop: 8 }}>
-                  Remove {applied.promo?.code}
-                </T>
-              </Pressable>
-            ) : null}
-            <ScrollView style={{ maxHeight: 300, marginTop: space.md }}>
-              {promos.length ? (
-                promos.map((p) => (
-                  <Pressable key={p._id || p.code} style={styles.payRow} onPress={() => applyPromo(p.code)}>
-                    <TicketPercent size={20} color={colors.accent} />
-                    <View style={{ flex: 1 }}>
-                      <T bold>{p.code}</T>
-                      <T v="tiny">{formatPromoSummary(p)}</T>
-                    </View>
-                    {applying === p.code ? <ActivityIndicator color={colors.primary} /> : <T v="small" bold color={colors.primary}>Apply</T>}
-                  </Pressable>
-                ))
-              ) : (
-                <T v="small">{serviceLocationId ? 'No coupons for this zone right now.' : 'Coupons are available for rides in a service zone.'}</T>
-              )}
-            </ScrollView>
+        <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+          <Pressable style={styles.backdrop} onPress={() => setCouponOpen(false)}>
+            <Pressable style={styles.modal} onPress={() => {}}>
+              <Row style={{ justifyContent: 'space-between', marginBottom: space.md }}>
+                <T v="h2">Coupons</T>
+                <Pressable onPress={() => setCouponOpen(false)} hitSlop={10}>
+                  <X size={22} color={colors.text} />
+                </Pressable>
+              </Row>
+              <Row>
+                <TextInput value={promoInput} onChangeText={(t) => setPromoInput(t.toUpperCase())} placeholder="Enter coupon code" placeholderTextColor={colors.textFaint} style={styles.promoInput} autoCapitalize="characters" />
+                <Button title="Apply" small loading={!!applying && applying === promoInput.trim().toUpperCase()} onPress={() => applyPromo(promoInput)} />
+              </Row>
+              {applied ? (
+                <Pressable
+                  onPress={() => {
+                    setApplied(null);
+                    setPromoMsg(null);
+                  }}
+                >
+                  <T v="small" color={colors.danger} style={{ marginTop: 8 }}>
+                    Remove {applied.promo?.code}
+                  </T>
+                </Pressable>
+              ) : null}
+              <ScrollView style={{ maxHeight: 300, marginTop: space.md }}>
+                {promos.length ? (
+                  promos.map((p) => (
+                    <Pressable key={p._id || p.code} style={styles.payRow} onPress={() => applyPromo(p.code)}>
+                      <TicketPercent size={20} color={colors.accent} />
+                      <View style={{ flex: 1 }}>
+                        <T bold>{p.code}</T>
+                        <T v="tiny">{formatPromoSummary(p)}</T>
+                      </View>
+                      {applying === p.code ? <ActivityIndicator color={colors.primary} /> : <T v="small" bold color={colors.primary}>Apply</T>}
+                    </Pressable>
+                  ))
+                ) : (
+                  <T v="small">{serviceLocationId ? 'No coupons for this zone right now.' : 'Coupons are available for rides in a service zone.'}</T>
+                )}
+              </ScrollView>
+            </Pressable>
           </Pressable>
-        </Pressable>
+        </KeyboardAvoidingView>
       </Modal>
 
       {/* Bid (outstation) */}

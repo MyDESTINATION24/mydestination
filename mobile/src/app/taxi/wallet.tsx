@@ -11,6 +11,7 @@ import { payWithPhonePe, showPaymentOutcome } from '@/lib/payments';
 import { taxi } from '@/lib/taxi/api';
 import { colors, radius, rupees, shadow, space } from '@/theme';
 import TaxiTabBar from '@/components/taxi/TaxiTabBar';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 const QUICK = [100, 200, 500, 1000];
 
@@ -157,42 +158,44 @@ export default function TaxiWallet() {
       />
 
       <Modal visible={!!sheet} transparent animationType="slide" onRequestClose={() => setSheet(null)}>
-        <View style={styles.backdrop}>
-          <SafeAreaView edges={['bottom']} style={styles.sheet}>
-            <Row style={{ justifyContent: 'space-between', marginBottom: space.lg }}>
-              <T v="h2">{sheet === 'add' ? 'Add money' : 'Send money'}</T>
-              <Pressable onPress={() => setSheet(null)} hitSlop={10}>
-                <X size={22} color={colors.text} />
-              </Pressable>
-            </Row>
-            {sheet === 'send' ? (
-              <>
-                <Row style={{ marginBottom: space.md }}>
-                  <Chip label="To a rider" active={!toDriver} onPress={() => setToDriver(false)} />
-                  <Chip label="To a driver" active={toDriver} onPress={() => setToDriver(true)} />
-                </Row>
-                <Field label="Mobile number" keyboardType="number-pad" value={phone} onChangeText={(v) => setPhone(v.replace(/\D/g, '').slice(0, 10))} left={<T bold>+91</T>} />
-              </>
-            ) : null}
-            <Field label="Amount" keyboardType="number-pad" value={amount} onChangeText={(v) => setAmount(v.replace(/\D/g, '').slice(0, 6))} left={<T v="h3">₹</T>} />
-            {sheet === 'add' ? (
-              <Row style={{ marginBottom: space.lg }}>
-                {QUICK.map((q) => (
-                  <Pressable key={q} onPress={() => setAmount(String(q))} style={[styles.quick, amount === String(q) && { borderColor: colors.primary }]}>
-                    <T bold color={colors.primary}>
-                      +{q}
-                    </T>
-                  </Pressable>
-                ))}
+        <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+          <View style={styles.backdrop}>
+            <SafeAreaView edges={['bottom']} style={styles.sheet}>
+              <Row style={{ justifyContent: 'space-between', marginBottom: space.lg }}>
+                <T v="h2">{sheet === 'add' ? 'Add money' : 'Send money'}</T>
+                <Pressable onPress={() => setSheet(null)} hitSlop={10}>
+                  <X size={22} color={colors.text} />
+                </Pressable>
               </Row>
-            ) : (
-              <T v="small" style={{ marginBottom: space.lg }}>
-                Balance {rupees(balance)}
-              </T>
-            )}
-            <Button title={sheet === 'add' ? 'Pay with PhonePe' : 'Send'} loading={busy} onPress={sheet === 'add' ? addMoney : send} />
-          </SafeAreaView>
-        </View>
+              {sheet === 'send' ? (
+                <>
+                  <Row style={{ marginBottom: space.md }}>
+                    <Chip label="To a rider" active={!toDriver} onPress={() => setToDriver(false)} />
+                    <Chip label="To a driver" active={toDriver} onPress={() => setToDriver(true)} />
+                  </Row>
+                  <Field label="Mobile number" keyboardType="number-pad" value={phone} onChangeText={(v) => setPhone(v.replace(/\D/g, '').slice(0, 10))} left={<T bold>+91</T>} />
+                </>
+              ) : null}
+              <Field label="Amount" keyboardType="number-pad" value={amount} onChangeText={(v) => setAmount(v.replace(/\D/g, '').slice(0, 6))} left={<T v="h3">₹</T>} />
+              {sheet === 'add' ? (
+                <Row style={{ marginBottom: space.lg }}>
+                  {QUICK.map((q) => (
+                    <Pressable key={q} onPress={() => setAmount(String(q))} style={[styles.quick, amount === String(q) && { borderColor: colors.primary }]}>
+                      <T bold color={colors.primary}>
+                        +{q}
+                      </T>
+                    </Pressable>
+                  ))}
+                </Row>
+              ) : (
+                <T v="small" style={{ marginBottom: space.lg }}>
+                  Balance {rupees(balance)}
+                </T>
+              )}
+              <Button title={sheet === 'add' ? 'Pay with PhonePe' : 'Send'} loading={busy} onPress={sheet === 'add' ? addMoney : send} />
+            </SafeAreaView>
+          </View>
+        </KeyboardAvoidingView>
       </Modal>
       <TaxiTabBar active={null} />
     </View>

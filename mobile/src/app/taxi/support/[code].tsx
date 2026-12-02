@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Send } from 'lucide-react-native';
@@ -60,7 +61,7 @@ export default function TicketDetail() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Header title={ticket.title || 'Support ticket'} subtitle={`#${ticket.ticketCode}`} right={<Badge label={ticket.status || 'pending'} tone={statusTone(closed ? 'completed' : 'pending')} />} />
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         <FlatList
           ref={list}
           data={ticket.messages || []}

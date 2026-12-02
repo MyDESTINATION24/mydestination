@@ -10,6 +10,7 @@ import { errorMessage } from '@/lib/api';
 import { listOf, taxi } from '@/lib/taxi/api';
 import { colors, space } from '@/theme';
 import TaxiTabBar from '@/components/taxi/TaxiTabBar';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 type Tab = 'All' | 'Open' | 'Closed';
 
@@ -97,41 +98,43 @@ export default function SupportTickets() {
       )}
 
       <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
-        <View style={{ flex: 1, backgroundColor: colors.overlay, justifyContent: 'flex-end' }}>
-          <SafeAreaView edges={['bottom']} style={{ backgroundColor: colors.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: space.xl }}>
-            <Row style={{ justifyContent: 'space-between', marginBottom: space.md }}>
-              <T v="h2">New ticket</T>
-              <Pressable onPress={() => setOpen(false)} hitSlop={10}>
-                <X size={22} color={colors.text} />
-              </Pressable>
-            </Row>
-            {titles.length ? (
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: space.md }}>
-                {titles.map((t) => (
-                  <Chip
-                    key={t._id || t.id}
-                    label={t.title || t.name}
-                    active={titleId === (t._id || t.id)}
-                    onPress={() => {
-                      setTitleId(t._id || t.id);
-                      setCustom('');
-                    }}
-                  />
-                ))}
-              </View>
-            ) : null}
-            <Field
-              placeholder={titles.length ? 'Or write your own title' : 'Title'}
-              value={custom}
-              onChangeText={(v) => {
-                setCustom(v);
-                if (v) setTitleId('');
-              }}
-            />
-            <Field placeholder="Describe what happened" value={desc} onChangeText={setDesc} multiline />
-            <Button title="Submit ticket" loading={busy} onPress={create} />
-          </SafeAreaView>
-        </View>
+        <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+          <View style={{ flex: 1, backgroundColor: colors.overlay, justifyContent: 'flex-end' }}>
+            <SafeAreaView edges={['bottom']} style={{ backgroundColor: colors.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: space.xl }}>
+              <Row style={{ justifyContent: 'space-between', marginBottom: space.md }}>
+                <T v="h2">New ticket</T>
+                <Pressable onPress={() => setOpen(false)} hitSlop={10}>
+                  <X size={22} color={colors.text} />
+                </Pressable>
+              </Row>
+              {titles.length ? (
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: space.md }}>
+                  {titles.map((t) => (
+                    <Chip
+                      key={t._id || t.id}
+                      label={t.title || t.name}
+                      active={titleId === (t._id || t.id)}
+                      onPress={() => {
+                        setTitleId(t._id || t.id);
+                        setCustom('');
+                      }}
+                    />
+                  ))}
+                </View>
+              ) : null}
+              <Field
+                placeholder={titles.length ? 'Or write your own title' : 'Title'}
+                value={custom}
+                onChangeText={(v) => {
+                  setCustom(v);
+                  if (v) setTitleId('');
+                }}
+              />
+              <Field placeholder="Describe what happened" value={desc} onChangeText={setDesc} multiline />
+              <Button title="Submit ticket" loading={busy} onPress={create} />
+            </SafeAreaView>
+          </View>
+        </KeyboardAvoidingView>
       </Modal>
       <TaxiTabBar active={"Support"} />
     </View>

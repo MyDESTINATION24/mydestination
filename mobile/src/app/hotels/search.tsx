@@ -11,6 +11,7 @@ import { AMENITIES, hotelApi, PROPERTY_TYPES, SORTS, SUITABILITY } from '@/lib/h
 import { useApi } from '@/lib/useApi';
 import { useSavedHotels } from '@/lib/useSaved';
 import { colors, radius, space } from '@/theme';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 type Filters = {
   type: string[];
@@ -158,74 +159,76 @@ export default function HotelSearch() {
       )}
 
       <Modal visible={showFilters} animationType="slide" onRequestClose={() => setShowFilters(false)}>
-        <SafeAreaView style={{ flex: 1, backgroundColor: colors.card }}>
-          <Row style={{ justifyContent: 'space-between', padding: space.lg }}>
-            <T v="h2">Filters</T>
-            <Pressable onPress={() => setShowFilters(false)} hitSlop={10}>
-              <X size={22} color={colors.text} />
-            </Pressable>
-          </Row>
-          <ScrollView contentContainerStyle={{ padding: space.lg, paddingTop: 0, gap: space.sm }}>
-            <T v="h3">Property type</T>
-            <View style={styles.wrap}>
-              {PROPERTY_TYPES.filter((t) => t !== 'All').map((t) => (
-                <Chip key={t} label={t} active={draft.type.includes(t)} onPress={() => toggleIn('type', t)} />
-              ))}
-            </View>
-            <T v="h3" style={{ marginTop: space.md }}>
-              Price per night
-            </T>
-            <Row>
-              <Field style={{ flex: 1 }} placeholder="Min ₹" keyboardType="number-pad" value={draft.minPrice} onChangeText={(v) => setDraft((d) => ({ ...d, minPrice: v.replace(/\D/g, '') }))} />
-              <Field style={{ flex: 1 }} placeholder="Max ₹" keyboardType="number-pad" value={draft.maxPrice} onChangeText={(v) => setDraft((d) => ({ ...d, maxPrice: v.replace(/\D/g, '') }))} />
+        <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+          <SafeAreaView style={{ flex: 1, backgroundColor: colors.card }}>
+            <Row style={{ justifyContent: 'space-between', padding: space.lg }}>
+              <T v="h2">Filters</T>
+              <Pressable onPress={() => setShowFilters(false)} hitSlop={10}>
+                <X size={22} color={colors.text} />
+              </Pressable>
             </Row>
-            <T v="h3">Sort by</T>
-            <View style={styles.wrap}>
-              {SORTS.map((s) => (
-                <Chip key={s.value} label={s.label} active={draft.sort === s.value} onPress={() => setDraft((d) => ({ ...d, sort: s.value }))} />
-              ))}
-            </View>
-            <T v="h3" style={{ marginTop: space.md }}>
-              Suitable for
-            </T>
-            <View style={styles.wrap}>
-              {SUITABILITY.map((s) => (
-                <Chip key={s} label={s} active={draft.suitability === s} onPress={() => setDraft((d) => ({ ...d, suitability: d.suitability === s ? '' : s }))} />
-              ))}
-            </View>
-            <T v="h3" style={{ marginTop: space.md }}>
-              Amenities
-            </T>
-            <View style={styles.wrap}>
-              {AMENITIES.map((a) => (
-                <Chip key={a} label={a} active={draft.amenities.includes(a)} onPress={() => toggleIn('amenities', a)} />
-              ))}
-            </View>
-            {coords ? (
-              <>
-                <T v="h3" style={{ marginTop: space.md }}>
-                  Distance
-                </T>
-                <View style={styles.wrap}>
-                  {[5, 10, 25, 50, 100].map((r) => (
-                    <Chip key={r} label={`${r} km`} active={draft.radius === r} onPress={() => setDraft((d) => ({ ...d, radius: r }))} />
-                  ))}
-                </View>
-              </>
-            ) : null}
-          </ScrollView>
-          <Row style={{ padding: space.lg, borderTopWidth: 1, borderTopColor: colors.border }}>
-            <Button title="Reset" variant="outline" style={{ flex: 1 }} onPress={() => setDraft({ ...EMPTY, radius: draft.radius })} />
-            <Button
-              title="Show results"
-              style={{ flex: 2 }}
-              onPress={() => {
-                setFilters(draft);
-                setShowFilters(false);
-              }}
-            />
-          </Row>
-        </SafeAreaView>
+            <ScrollView contentContainerStyle={{ padding: space.lg, paddingTop: 0, gap: space.sm }}>
+              <T v="h3">Property type</T>
+              <View style={styles.wrap}>
+                {PROPERTY_TYPES.filter((t) => t !== 'All').map((t) => (
+                  <Chip key={t} label={t} active={draft.type.includes(t)} onPress={() => toggleIn('type', t)} />
+                ))}
+              </View>
+              <T v="h3" style={{ marginTop: space.md }}>
+                Price per night
+              </T>
+              <Row>
+                <Field style={{ flex: 1 }} placeholder="Min ₹" keyboardType="number-pad" value={draft.minPrice} onChangeText={(v) => setDraft((d) => ({ ...d, minPrice: v.replace(/\D/g, '') }))} />
+                <Field style={{ flex: 1 }} placeholder="Max ₹" keyboardType="number-pad" value={draft.maxPrice} onChangeText={(v) => setDraft((d) => ({ ...d, maxPrice: v.replace(/\D/g, '') }))} />
+              </Row>
+              <T v="h3">Sort by</T>
+              <View style={styles.wrap}>
+                {SORTS.map((s) => (
+                  <Chip key={s.value} label={s.label} active={draft.sort === s.value} onPress={() => setDraft((d) => ({ ...d, sort: s.value }))} />
+                ))}
+              </View>
+              <T v="h3" style={{ marginTop: space.md }}>
+                Suitable for
+              </T>
+              <View style={styles.wrap}>
+                {SUITABILITY.map((s) => (
+                  <Chip key={s} label={s} active={draft.suitability === s} onPress={() => setDraft((d) => ({ ...d, suitability: d.suitability === s ? '' : s }))} />
+                ))}
+              </View>
+              <T v="h3" style={{ marginTop: space.md }}>
+                Amenities
+              </T>
+              <View style={styles.wrap}>
+                {AMENITIES.map((a) => (
+                  <Chip key={a} label={a} active={draft.amenities.includes(a)} onPress={() => toggleIn('amenities', a)} />
+                ))}
+              </View>
+              {coords ? (
+                <>
+                  <T v="h3" style={{ marginTop: space.md }}>
+                    Distance
+                  </T>
+                  <View style={styles.wrap}>
+                    {[5, 10, 25, 50, 100].map((r) => (
+                      <Chip key={r} label={`${r} km`} active={draft.radius === r} onPress={() => setDraft((d) => ({ ...d, radius: r }))} />
+                    ))}
+                  </View>
+                </>
+              ) : null}
+            </ScrollView>
+            <Row style={{ padding: space.lg, borderTopWidth: 1, borderTopColor: colors.border }}>
+              <Button title="Reset" variant="outline" style={{ flex: 1 }} onPress={() => setDraft({ ...EMPTY, radius: draft.radius })} />
+              <Button
+                title="Show results"
+                style={{ flex: 2 }}
+                onPress={() => {
+                  setFilters(draft);
+                  setShowFilters(false);
+                }}
+              />
+            </Row>
+          </SafeAreaView>
+        </KeyboardAvoidingView>
       </Modal>
     </SafeAreaView>
   );

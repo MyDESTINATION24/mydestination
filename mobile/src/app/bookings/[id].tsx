@@ -11,6 +11,7 @@ import { hotelApi, titleCase } from '@/lib/hotelApi';
 import { prettyDate } from '@/lib/hotelPricing';
 import { useApi } from '@/lib/useApi';
 import { colors, radius, rupees, space } from '@/theme';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 const REASONS = ['Change of plans', 'Found a better price', 'Booked by mistake', 'Travel dates changed', 'Other'];
 
@@ -215,36 +216,38 @@ export default function BookingDetail() {
       </Screen>
 
       <Modal visible={cancelOpen} transparent animationType="slide" onRequestClose={() => setCancelOpen(false)}>
-        <View style={{ flex: 1, backgroundColor: colors.overlay, justifyContent: 'flex-end' }}>
-          <SafeAreaView edges={['bottom']} style={{ backgroundColor: colors.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: space.xl }}>
-            <Row style={{ justifyContent: 'space-between', marginBottom: space.md }}>
-              <T v="h2">Cancel booking?</T>
-              <Pressable onPress={() => setCancelOpen(false)} hitSlop={10}>
-                <X size={22} color={colors.text} />
-              </Pressable>
-            </Row>
-            <T v="small" style={{ marginBottom: space.md }}>
-              This can't be undone. Any refund follows the property's cancellation policy.
-            </T>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: space.md }}>
-              {REASONS.map((r) => (
-                <Chip key={r} label={r} active={reason === r} onPress={() => setReason(r)} />
-              ))}
-            </View>
-            {reason === 'Other' ? <Field placeholder="Tell us why" value={other} onChangeText={setOther} /> : null}
-            <Button
-              title="Yes, cancel booking"
-              variant="danger"
-              loading={cancelling}
-              onPress={() =>
-                Alert.alert('Cancel this booking?', 'This action cannot be undone.', [
-                  { text: 'Keep booking', style: 'cancel' },
-                  { text: 'Cancel booking', style: 'destructive', onPress: doCancel },
-                ])
-              }
-            />
-          </SafeAreaView>
-        </View>
+        <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+          <View style={{ flex: 1, backgroundColor: colors.overlay, justifyContent: 'flex-end' }}>
+            <SafeAreaView edges={['bottom']} style={{ backgroundColor: colors.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: space.xl }}>
+              <Row style={{ justifyContent: 'space-between', marginBottom: space.md }}>
+                <T v="h2">Cancel booking?</T>
+                <Pressable onPress={() => setCancelOpen(false)} hitSlop={10}>
+                  <X size={22} color={colors.text} />
+                </Pressable>
+              </Row>
+              <T v="small" style={{ marginBottom: space.md }}>
+                This can't be undone. Any refund follows the property's cancellation policy.
+              </T>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: space.md }}>
+                {REASONS.map((r) => (
+                  <Chip key={r} label={r} active={reason === r} onPress={() => setReason(r)} />
+                ))}
+              </View>
+              {reason === 'Other' ? <Field placeholder="Tell us why" value={other} onChangeText={setOther} /> : null}
+              <Button
+                title="Yes, cancel booking"
+                variant="danger"
+                loading={cancelling}
+                onPress={() =>
+                  Alert.alert('Cancel this booking?', 'This action cannot be undone.', [
+                    { text: 'Keep booking', style: 'cancel' },
+                    { text: 'Cancel booking', style: 'destructive', onPress: doCancel },
+                  ])
+                }
+              />
+            </SafeAreaView>
+          </View>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );

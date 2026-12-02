@@ -10,6 +10,7 @@ import { errorMessage } from '@/lib/api';
 import { payWithPhonePe, showPaymentOutcome } from '@/lib/payments';
 import { WalletTxn, walletApi } from '@/lib/walletApi';
 import { colors, radius, rupees, shadow, space } from '@/theme';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 const QUICK = [500, 1000, 2000];
 
@@ -147,38 +148,40 @@ export default function WalletTab() {
 
       {/* Add money */}
       <Modal visible={sheet} transparent animationType="slide" onRequestClose={() => setSheet(false)}>
-        <View style={styles.backdrop}>
-          <SafeAreaView edges={['bottom']} style={styles.sheet}>
-            <Row style={{ justifyContent: 'space-between', marginBottom: space.lg }}>
-              <T v="h2">Add money</T>
-              <Pressable onPress={() => setSheet(false)} hitSlop={10}>
-                <X size={22} color={colors.text} />
-              </Pressable>
-            </Row>
-            <Field
-              label="Amount"
-              value={amount}
-              onChangeText={(v) => setAmount(v.replace(/\D/g, '').slice(0, 6))}
-              keyboardType="number-pad"
-              placeholder="Enter amount"
-              left={<T v="h3">₹</T>}
-              autoFocus
-            />
-            <Row style={{ marginBottom: space.lg }}>
-              {QUICK.map((q) => (
-                <Pressable key={q} style={[styles.quick, amount === String(q) && { borderColor: colors.primary, backgroundColor: colors.primarySoft }]} onPress={() => setAmount(String(q))}>
-                  <T bold color={colors.primary}>
-                    +{rupees(q)}
-                  </T>
+        <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+          <View style={styles.backdrop}>
+            <SafeAreaView edges={['bottom']} style={styles.sheet}>
+              <Row style={{ justifyContent: 'space-between', marginBottom: space.lg }}>
+                <T v="h2">Add money</T>
+                <Pressable onPress={() => setSheet(false)} hitSlop={10}>
+                  <X size={22} color={colors.text} />
                 </Pressable>
-              ))}
-            </Row>
-            <Button title={`Add ${amount ? rupees(Number(amount)) : 'money'}`} loading={processing} disabled={!amount} onPress={addMoney} />
-            <T v="tiny" center style={{ marginTop: 10 }}>
-              Minimum ₹10 · Paid securely with PhonePe (UPI, cards, net banking)
-            </T>
-          </SafeAreaView>
-        </View>
+              </Row>
+              <Field
+                label="Amount"
+                value={amount}
+                onChangeText={(v) => setAmount(v.replace(/\D/g, '').slice(0, 6))}
+                keyboardType="number-pad"
+                placeholder="Enter amount"
+                left={<T v="h3">₹</T>}
+                autoFocus
+              />
+              <Row style={{ marginBottom: space.lg }}>
+                {QUICK.map((q) => (
+                  <Pressable key={q} style={[styles.quick, amount === String(q) && { borderColor: colors.primary, backgroundColor: colors.primarySoft }]} onPress={() => setAmount(String(q))}>
+                    <T bold color={colors.primary}>
+                      +{rupees(q)}
+                    </T>
+                  </Pressable>
+                ))}
+              </Row>
+              <Button title={`Add ${amount ? rupees(Number(amount)) : 'money'}`} loading={processing} disabled={!amount} onPress={addMoney} />
+              <T v="tiny" center style={{ marginTop: 10 }}>
+                Minimum ₹10 · Paid securely with PhonePe (UPI, cards, net banking)
+              </T>
+            </SafeAreaView>
+          </View>
+        </KeyboardAvoidingView>
       </Modal>
 
       {/* Transaction detail */}
