@@ -14,6 +14,7 @@ import OfflineBanner from '@/components/OfflineBanner';
 import { ToastProvider } from '@/components/toast';
 import { usePushNotifications } from '@/lib/push';
 import { colors } from '@/theme';
+import '@/lib/webAlert';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 

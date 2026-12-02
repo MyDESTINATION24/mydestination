@@ -42,10 +42,12 @@ const supportTicketSchema = new mongoose.Schema(
       trim: true,
       index: true,
     },
+    // Optional: the rider may write their own title instead of picking one
+    // (the controller stores null then); requiring it made those tickets fail with a 500.
     titleId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'TaxiSupportTicketTitle',
-      required: true,
+      default: null,
     },
     title: {
       type: String,

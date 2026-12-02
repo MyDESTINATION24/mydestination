@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Alert, Linking, Modal, Pressable, Share, View } from 'react-native';
+import { Linking, Modal, Pressable, Share, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BedDouble, CalendarDays, CheckCircle2, Clock, CreditCard, MapPin, Navigation, Phone, Share2, Users, X, XCircle } from 'lucide-react-native';
@@ -238,12 +238,7 @@ export default function BookingDetail() {
                 title="Yes, cancel booking"
                 variant="danger"
                 loading={cancelling}
-                onPress={() =>
-                  Alert.alert('Cancel this booking?', 'This action cannot be undone.', [
-                    { text: 'Keep booking', style: 'cancel' },
-                    { text: 'Cancel booking', style: 'destructive', onPress: doCancel },
-                  ])
-                }
+                onPress={doCancel}
               />
             </SafeAreaView>
           </View>

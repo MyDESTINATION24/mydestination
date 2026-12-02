@@ -148,7 +148,13 @@ export default function WeddingEnquiry() {
                   return (
                     <Pressable
                       key={s}
-                      onPress={() => set({ selectedServices: on ? form.selectedServices.filter((x) => x !== s) : [...form.selectedServices, s] })}
+                      // Functional update: quick taps on two chips must not overwrite each other.
+                      onPress={() =>
+                        setForm((f) => ({
+                          ...f,
+                          selectedServices: f.selectedServices.includes(s) ? f.selectedServices.filter((x) => x !== s) : [...f.selectedServices, s],
+                        }))
+                      }
                       style={[styles.service, on && { backgroundColor: W.primary, borderColor: W.primary }]}
                     >
                       <Row gap={6}>
