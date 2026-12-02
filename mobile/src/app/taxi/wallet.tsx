@@ -10,6 +10,7 @@ import { errorMessage } from '@/lib/api';
 import { payWithPhonePe, showPaymentOutcome } from '@/lib/payments';
 import { taxi } from '@/lib/taxi/api';
 import { colors, radius, rupees, shadow, space } from '@/theme';
+import TaxiTabBar from '@/components/taxi/TaxiTabBar';
 
 const QUICK = [100, 200, 500, 1000];
 
@@ -193,6 +194,7 @@ export default function TaxiWallet() {
           </SafeAreaView>
         </View>
       </Modal>
+      <TaxiTabBar active={null} />
     </View>
   );
 }

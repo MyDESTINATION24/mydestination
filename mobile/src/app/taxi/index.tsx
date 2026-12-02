@@ -29,9 +29,9 @@ import { Badge, Card, Row, SectionTitle, T } from '@/components/ui';
 import { taxi, listOf } from '@/lib/taxi/api';
 import { getCurrentRide, isActiveRide, resetTrip, saveCurrentRide, CurrentRide } from '@/lib/taxi/store';
 import { useCurrentPlace } from '@/lib/taxi/useCurrentPlace';
-import { AppTabBar } from '@/components/home/SuperTabBar';
 import ServiceCards from '@/components/taxi/ServiceCards';
 import { colors, radius, shadow, space } from '@/theme';
+import TaxiTabBar from '@/components/taxi/TaxiTabBar';
 
 
 const unwrapRide = (d: any) => (d?._id || d?.rideId ? d : d?.ride || null);
@@ -90,7 +90,8 @@ export default function TaxiHome() {
   );
 
   const startRide = (asDrop = true) => {
-    resetTrip({ pickup: place.address, pickupCoords: place.coords, serviceType: 'ride', transport_type: 'taxi' });
+    // Only a fix from this session counts as the pickup; otherwise the ride screen locates the rider itself.
+    resetTrip({ pickup: place.fresh ? place.address : '', pickupCoords: place.fresh ? place.coords : null, serviceType: 'ride', transport_type: 'taxi' });
     router.push({ pathname: '/taxi/ride/select-location', params: { focus: asDrop ? 'drop' : 'pickup' } });
   };
 
@@ -234,7 +235,7 @@ export default function TaxiHome() {
           </Card>
         </View>
       </ScrollView>
-      <AppTabBar active="Taxi" />
+      <TaxiTabBar active={"Ride"} />
     </View>
   );
 }

@@ -8,6 +8,7 @@ import { taxi } from '@/lib/taxi/api';
 import { getVehicleTypes } from '@/lib/taxi/pricing';
 import { getTrip, resetTrip } from '@/lib/taxi/store';
 import { colors, radius, shadow, space } from '@/theme';
+import TaxiTabBar from '@/components/taxi/TaxiTabBar';
 
 const CATEGORIES = [
   { id: 'trucks', title: 'Trucks', subtitle: 'Perfect for large and heavy shipments', badge: 'Best for heavy loads', capacity: 'Up to 10,000 kg', icon: Truck, color: '#EA580C', tokens: ['truck', 'lcv', 'hcv', 'mcv', 'loader'] },
@@ -63,7 +64,7 @@ export default function ParcelType() {
   return (
     <View style={{ flex: 1, backgroundColor: '#FFF7ED' }}>
       <Header title="Send a parcel" subtitle="Pick a vehicle size" />
-      <Screen style={{ backgroundColor: '#FFF7ED' }}>
+      <Screen edges={[]} style={{ backgroundColor: '#FFF7ED' }}>
         <Row style={{ marginBottom: space.md }}>
           <Chip label="Within city" active={scope === 'city'} onPress={() => setScope('city')} />
           <Chip label="Outstation" active={scope === 'outstation'} onPress={() => setScope('outstation')} />
@@ -114,6 +115,7 @@ export default function ParcelType() {
           ))}
         </View>
       </Screen>
+      <TaxiTabBar active={null} />
     </View>
   );
 }

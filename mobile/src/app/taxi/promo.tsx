@@ -8,6 +8,7 @@ import { listOf, taxi } from '@/lib/taxi/api';
 import { formatPromoSummary } from '@/lib/taxi/pricing';
 import { useApi } from '@/lib/useApi';
 import { colors, radius, space } from '@/theme';
+import TaxiTabBar from '@/components/taxi/TaxiTabBar';
 
 /** Ride coupons. They also appear (and apply) on the vehicle screen for the pickup zone. */
 export default function PromoCodes() {
@@ -53,6 +54,7 @@ export default function PromoCodes() {
           ListEmptyComponent={<Empty title="No promo codes right now" icon={<TicketPercent size={28} color={colors.primary} />} />}
         />
       )}
+      <TaxiTabBar active={null} />
     </View>
   );
 }

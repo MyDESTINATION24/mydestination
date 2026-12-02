@@ -11,6 +11,7 @@ import { setBusFlow } from '@/lib/taxi/busStore';
 import { prettyDate, ymd } from '@/lib/hotelPricing';
 import { useApi } from '@/lib/useApi';
 import { colors, radius, space } from '@/theme';
+import TaxiTabBar from '@/components/taxi/TaxiTabBar';
 
 const norm = (s: string) => s.trim().toLowerCase();
 
@@ -191,6 +192,7 @@ export default function BusHome() {
         </SafeAreaView>
       </Modal>
       <DateRangePicker visible={dateOpen} mode="single" months={3} title="Date of journey" initialStart={date} onClose={() => setDateOpen(false)} onConfirm={(d) => setDate(d)} />
+      <TaxiTabBar active={"Bus"} />
     </View>
   );
 }

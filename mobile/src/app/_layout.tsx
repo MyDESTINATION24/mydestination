@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts, Inter_700Bold, Inter_800ExtraBold, Inter_900Black } from '@expo-google-fonts/inter';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import AnimatedSplash, { SPLASH_BG } from '@/components/AnimatedSplash';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { useAndroidBack } from '@/lib/backButton';
@@ -50,12 +51,15 @@ function RootStack() {
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
-      <AuthProvider>
-        <ToastProvider>
-          <StatusBar style="dark" />
-          <RootStack />
-        </ToastProvider>
-      </AuthProvider>
+      {/* Android is edge-to-edge, so the window no longer shrinks for the keyboard: this tracks it for every screen. */}
+      <KeyboardProvider>
+        <AuthProvider>
+          <ToastProvider>
+            <StatusBar style="dark" />
+            <RootStack />
+          </ToastProvider>
+        </AuthProvider>
+      </KeyboardProvider>
     </SafeAreaProvider>
   );
 }

@@ -8,6 +8,7 @@ import { errorMessage } from '@/lib/api';
 import { listOf, taxi } from '@/lib/taxi/api';
 import { useApi } from '@/lib/useApi';
 import { colors, rupees, space } from '@/theme';
+import TaxiTabBar from '@/components/taxi/TaxiTabBar';
 
 /** Ride subscription plans, paid from the cab wallet (website's Subscriptions page). */
 export default function Subscriptions() {
@@ -52,7 +53,7 @@ export default function Subscriptions() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Header title="Ride subscriptions" />
-      <Screen refreshing={q.refreshing} onRefresh={q.refresh}>
+      <Screen edges={[]} refreshing={q.refreshing} onRefresh={q.refresh}>
         <Card style={{ backgroundColor: '#0F172A' }}>
           <Row style={{ justifyContent: 'space-between' }}>
             <View>
@@ -108,6 +109,7 @@ export default function Subscriptions() {
           <Empty title="No plans right now" icon={<Crown size={28} color={colors.primary} />} />
         )}
       </Screen>
+      <TaxiTabBar active={null} />
     </View>
   );
 }

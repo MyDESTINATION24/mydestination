@@ -7,6 +7,7 @@ import { listOf, taxi } from '@/lib/taxi/api';
 import { setTrip } from '@/lib/taxi/store';
 import { useApi } from '@/lib/useApi';
 import { colors, radius, rupees, space } from '@/theme';
+import TaxiTabBar from '@/components/taxi/TaxiTabBar';
 
 const norm = (s: any) => String(s || '').trim().toLowerCase();
 
@@ -84,6 +85,7 @@ export default function IntercityHome() {
           ListEmptyComponent={<Empty title="No outstation packages" message={query ? 'Try another destination.' : 'Packages will appear here when available.'} />}
         />
       )}
+      <TaxiTabBar active={null} />
     </View>
   );
 }

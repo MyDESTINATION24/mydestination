@@ -7,6 +7,7 @@ import { Badge, Card, Chip, Empty, ErrorView, Header, Img, Loading, Row, T } fro
 import { listOf, taxi } from '@/lib/taxi/api';
 import { useApi } from '@/lib/useApi';
 import { colors, radius, rupees, space } from '@/theme';
+import TaxiTabBar from '@/components/taxi/TaxiTabBar';
 
 const CATEGORIES = [
   { id: 'all', label: 'All' },
@@ -103,6 +104,7 @@ export default function ToursHome() {
           ListEmptyComponent={<Empty title="No packages yet" icon={<Mountain size={28} color={colors.primary} />} message="Check back soon for new yatras and treks." />}
         />
       )}
+      <TaxiTabBar active={null} />
     </View>
   );
 }

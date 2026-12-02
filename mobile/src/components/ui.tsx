@@ -13,7 +13,8 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { SafeAreaView, Edge } from 'react-native-safe-area-context';
+import { SafeAreaView, Edge, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { KeyboardAvoidingView, KeyboardAwareScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
 import { ArrowLeft, Inbox, AlertTriangle } from 'lucide-react-native';
@@ -41,20 +42,30 @@ export function Screen({
   contentStyle?: StyleProp<ViewStyle>;
   footer?: React.ReactNode;
 }) {
+  const insets = useSafeAreaInsets();
   return (
     <SafeAreaView edges={edges} style={[styles.screen, style]}>
       {scroll ? (
-        <ScrollView
+        // Scrolls the focused field above the keyboard (and above the footer, which rides on top of it).
+        <KeyboardAwareScrollView
+          bottomOffset={footer ? 96 : 24}
           contentContainerStyle={[styles.content, contentStyle]}
           keyboardShouldPersistTaps="handled"
           refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.primary} /> : undefined}
         >
           {children}
-        </ScrollView>
+        </KeyboardAwareScrollView>
       ) : (
-        <View style={[{ flex: 1 }, contentStyle]}>{children}</View>
+        <KeyboardAvoidingView behavior="padding" style={[{ flex: 1 }, contentStyle]}>
+          {children}
+        </KeyboardAvoidingView>
       )}
-      {footer ? <View style={styles.footer}>{footer}</View> : null}
+      {footer ? (
+        // The safe-area padding under the footer is covered by the keyboard, so lift by that much less.
+        <KeyboardStickyView offset={{ closed: 0, opened: edges.includes('bottom') ? insets.bottom : 0 }}>
+          <View style={styles.footer}>{footer}</View>
+        </KeyboardStickyView>
+      ) : null}
     </SafeAreaView>
   );
 }

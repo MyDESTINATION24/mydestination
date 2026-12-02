@@ -8,6 +8,7 @@ import { listOf, taxi } from '@/lib/taxi/api';
 import { useCurrentPlace } from '@/lib/taxi/useCurrentPlace';
 import { useApi } from '@/lib/useApi';
 import { colors, space } from '@/theme';
+import TaxiTabBar from '@/components/taxi/TaxiTabBar';
 
 const RADII = [10, 25, 50, 100];
 
@@ -40,6 +41,7 @@ export default function EVStations() {
           <Chip key={r} label={`${r} km`} active={radiusKm === r} onPress={() => setRadiusKm(r)} />
         ))}
       </Row>
+      <View style={{ flex: 1 }}>
       {place.denied ? (
         <Empty title="Location is off" message="Allow location access to find chargers near you." action="Allow location" onAction={place.locate} />
       ) : !place.coords || q.loading ? (
@@ -89,6 +91,8 @@ export default function EVStations() {
           ListEmptyComponent={<Empty title="No chargers nearby" message="Try a larger radius." icon={<BatteryCharging size={28} color={colors.primary} />} />}
         />
       )}
+      </View>
+      <TaxiTabBar active={null} />
     </View>
   );
 }

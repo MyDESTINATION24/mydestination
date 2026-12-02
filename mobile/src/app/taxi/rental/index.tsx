@@ -8,6 +8,7 @@ import { listOf, taxi } from '@/lib/taxi/api';
 import { Duration, normalizeRentalVehicle, resetRental } from '@/lib/taxi/rentalStore';
 import { useApi } from '@/lib/useApi';
 import { colors, radius, rupees, space } from '@/theme';
+import TaxiTabBar from '@/components/taxi/TaxiTabBar';
 
 export default function RentalHome() {
   const [duration, setDuration] = useState<Duration>('Hourly');
@@ -82,6 +83,7 @@ export default function RentalHome() {
           ListEmptyComponent={<Empty title="No rental vehicles" icon={<KeyRound size={28} color={colors.primary} />} />}
         />
       )}
+      <TaxiTabBar active={null} />
     </View>
   );
 }

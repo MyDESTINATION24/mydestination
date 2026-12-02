@@ -53,7 +53,7 @@ export function loadMapsKey(): Promise<string> {
 
 /** Current key ('' = no Google services). */
 export const mapsKey = () => KEY;
-const hasGoogle = () => Boolean(KEY) && Platform.OS !== 'web';
+const hasGoogle = () => Boolean(KEY);
 
 /** React hook: the key, updating once the backend answers. */
 export function useMapsKey(): string {
@@ -72,8 +72,8 @@ export function useMapsKey(): string {
 const googleHeaders = () => ({
   'Content-Type': 'application/json',
   'X-Goog-Api-Key': KEY,
-  // Lets an Android-restricted key work for the REST APIs.
-  'X-Android-Package': Application.applicationId || 'com.mydestination.user',
+  // Lets an Android-restricted key work for the REST APIs (not sent from the web preview: CORS).
+  ...(Platform.OS === 'web' ? {} : { 'X-Android-Package': Application.applicationId || 'com.mydestination.user' }),
 });
 
 const ok = (n: unknown) => Number.isFinite(Number(n));
@@ -139,7 +139,7 @@ export async function reverseGeocode(coords: LngLat): Promise<string> {
   if (hasGoogle()) {
     try {
       const res = await fetch(`https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key=${KEY}`, {
-        headers: { 'X-Android-Package': Application.applicationId || 'com.mydestination.user' },
+        headers: Platform.OS === 'web' ? {} : { 'X-Android-Package': Application.applicationId || 'com.mydestination.user' },
       });
       const json = await res.json();
       if (json.results?.[0]?.formatted_address) return json.results[0].formatted_address;

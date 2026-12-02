@@ -9,6 +9,7 @@ import { prettyDate, ymd } from '@/lib/hotelPricing';
 import { listOf, taxi } from '@/lib/taxi/api';
 import { useApi } from '@/lib/useApi';
 import { colors, radius, rupees, space } from '@/theme';
+import TaxiTabBar from '@/components/taxi/TaxiTabBar';
 
 export default function PoolingHome() {
   const toast = useToast();
@@ -91,6 +92,7 @@ export default function PoolingHome() {
         {all.loading ? <Loading full={false} /> : popular.length ? popular.map((r) => <RouteCard key={`p-${r._id || r.id}`} r={r} onPress={() => openRoute(r)} />) : <T v="small">No routes available right now.</T>}
       </ScrollView>
       <DateRangePicker visible={dateOpen} mode="single" months={2} title="Travel date" initialStart={date} onClose={() => setDateOpen(false)} onConfirm={(d) => setDate(d)} />
+      <TaxiTabBar active={null} />
     </View>
   );
 }

@@ -9,6 +9,7 @@ import { useToast } from '@/components/toast';
 import { errorMessage } from '@/lib/api';
 import { listOf, taxi } from '@/lib/taxi/api';
 import { colors, space } from '@/theme';
+import TaxiTabBar from '@/components/taxi/TaxiTabBar';
 
 type Tab = 'All' | 'Open' | 'Closed';
 
@@ -132,6 +133,7 @@ export default function SupportTickets() {
           </SafeAreaView>
         </View>
       </Modal>
+      <TaxiTabBar active={"Support"} />
     </View>
   );
 }

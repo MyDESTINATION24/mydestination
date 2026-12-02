@@ -7,6 +7,7 @@ import { errorMessage } from '@/lib/api';
 import { listOf, taxi } from '@/lib/taxi/api';
 import { useApi } from '@/lib/useApi';
 import { colors, space } from '@/theme';
+import TaxiTabBar from '@/components/taxi/TaxiTabBar';
 
 /** Cab notifications (separate feed from the main app's notifications). */
 export default function TaxiNotifications() {
@@ -84,6 +85,7 @@ export default function TaxiNotifications() {
           ListEmptyComponent={<Empty title="No notifications" icon={<Bell size={28} color={colors.primary} />} />}
         />
       )}
+      <TaxiTabBar active={null} />
     </View>
   );
 }

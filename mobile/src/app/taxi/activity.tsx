@@ -8,6 +8,7 @@ import { errorMessage } from '@/lib/api';
 import { ActivityItem, detailRoute, fromAirway, fromBus, fromPooling, fromRental, fromRide, fromTour, Tab, TABS } from '@/lib/taxi/activity';
 import { listOf, taxi } from '@/lib/taxi/api';
 import { colors, rupees, space } from '@/theme';
+import TaxiTabBar from '@/components/taxi/TaxiTabBar';
 
 const ICON: Record<ActivityItem['type'], any> = { ride: Car, parcel: Package, bus: Bus, pooling: Users, rental: KeyRound, airways: Plane, tours: Mountain };
 const LIMIT = 50;
@@ -128,6 +129,7 @@ export default function Activity() {
           ListEmptyComponent={<Empty title={`No ${tab === 'All' ? '' : `${tab.toLowerCase()} `}trips yet`} message="Your bookings will show up here." action="Book a ride" onAction={() => router.replace('/taxi')} />}
         />
       )}
+      <TaxiTabBar active={"Rides"} />
     </View>
   );
 }

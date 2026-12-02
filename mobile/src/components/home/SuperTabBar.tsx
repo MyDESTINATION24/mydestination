@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { router, Tabs } from 'expo-router';
+import { router, Tabs, usePathname } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Building2, Car, Heart, Home, User } from 'lucide-react-native';
 import { T } from '@/components/ui';
@@ -38,6 +38,9 @@ export default function SuperTabBar({ state }: BottomTabBarProps) {
  */
 export function AppTabBar({ active: activeName }: { active: TabName }) {
   const insets = useSafeAreaInsets();
+  const pathname = usePathname();
+  // On the Home/Profile/Bookings/Wallet tabs a section opens on top; inside a section it swaps.
+  const onTab = ['/', '/profile', '/bookings', '/wallet'].includes(pathname);
 
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 4) }]}>
@@ -45,8 +48,10 @@ export function AppTabBar({ active: activeName }: { active: TabName }) {
         const active = item.name === activeName;
         const onPress = () => {
           if (active) return;
-          // navigate (not push) goes back to the screen if it's already open, so hopping between sections doesn't pile up screens
-          if ('path' in item) return router.navigate(item.path as any);
+          // Sections (Hotels/Taxi/Wedding): go back to the one already open, or swap to it, so taps don't stack screens.
+          if ('path' in item) return onTab ? router.push(item.path as any) : router.dismissTo(item.path as any);
+          // Home/Profile are tabs at the bottom of the stack.
+          if (router.canDismiss()) router.dismissAll();
           router.navigate(item.tab === 'index' ? '/(tabs)' : '/(tabs)/profile');
         };
         return (

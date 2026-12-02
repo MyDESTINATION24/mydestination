@@ -8,6 +8,7 @@ import { prettyDate, ymd } from '@/lib/hotelPricing';
 import { listOf, taxi } from '@/lib/taxi/api';
 import { useApi } from '@/lib/useApi';
 import { colors, radius, rupees, space } from '@/theme';
+import TaxiTabBar from '@/components/taxi/TaxiTabBar';
 
 const tomorrow = () => ymd(new Date(Date.now() + 86400000));
 const airwaysOf = (r: any) => (Array.isArray(r?.airways) && r.airways.length ? r.airways : r?.airway ? [r.airway] : []);
@@ -79,6 +80,7 @@ export default function AirwaysHome() {
         ListEmptyComponent={q.loading ? <Loading full={false} /> : q.error ? <ErrorView message={q.error} onRetry={q.reload} /> : <Empty title="No helicopter routes found" icon={<Plane size={28} color={colors.primary} />} />}
       />
       <DateRangePicker visible={dateOpen} mode="single" months={6} title="Travel date" initialStart={form.travelDate} onClose={() => setDateOpen(false)} onConfirm={(d) => setForm((f) => ({ ...f, travelDate: d }))} />
+      <TaxiTabBar active={null} />
     </View>
   );
 }

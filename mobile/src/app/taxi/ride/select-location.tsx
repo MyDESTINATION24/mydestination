@@ -29,8 +29,9 @@ export default function SelectLocation() {
   const [mapOpen, setMapOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  // Default pickup = current location once we know it.
-  const effectivePickup = pickup || (current.coords ? { address: current.address || 'Current location', coords: current.coords } : null);
+  // Default pickup = current location: the fresh GPS fix, or the last saved place only if locating failed.
+  const currentPlace = current.coords && (current.fresh || !current.locating) ? { address: current.address || 'Current location', coords: current.coords } : null;
+  const effectivePickup = pickup || currentPlace;
   const near: LngLat | null = effectivePickup?.coords || current.coords || null;
 
   const valueOf = (f: Field) => (f === 'pickup' ? effectivePickup : f === 'drop' ? drop : stops[f]);
@@ -133,7 +134,7 @@ export default function SelectLocation() {
         </T>
       </Row>
       <View style={{ paddingHorizontal: space.lg, gap: 8 }}>
-        {fieldRow('pickup', 'Pickup location', <Circle size={12} color={colors.success} fill={colors.success} />)}
+        {fieldRow('pickup', !pickup && current.locating ? 'Finding your location…' : 'Pickup location', <Circle size={12} color={colors.success} fill={colors.success} />)}
         {stops.map((_, i) => fieldRow(i, `Stop ${i + 1}`, <Square size={11} color={colors.warning} fill={colors.warning} />, true))}
         {fieldRow('drop', 'Where to?', <MapPin size={14} color={colors.danger} fill={colors.danger} />)}
         {stops.length < MAX_STOPS ? (
