@@ -11,6 +11,12 @@ export default function AnimatedSplash({ ready, onDone }: { ready: boolean; onDo
   const [progress] = useState(() => new Animated.Value(0));
   const [markReady, setMarkReady] = useState(false);
 
+  // Safety net: if the logo's onLoadEnd never fires, don't keep the app on the splash.
+  useEffect(() => {
+    const t = setTimeout(() => setMarkReady(true), 1500);
+    return () => clearTimeout(t);
+  }, []);
+
   useEffect(() => {
     if (!ready || !markReady) return;
     let mounted = true;
@@ -48,6 +54,7 @@ export default function AnimatedSplash({ ready, onDone }: { ready: boolean; onDo
   return (
     <Animated.View
       style={[styles.splash, { opacity: progress.interpolate({ inputRange: [0, 0.76, 1], outputRange: [1, 1, 0] }) }]}
+      pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >

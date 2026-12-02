@@ -48,7 +48,11 @@ export default function Profile() {
       refreshUser();
       walletApi.balance('user').then(setBalance).catch(() => {});
       userApi.referralStats().then((d) => setCode(d?.code || '')).catch(() => {});
-      hotelApi.myBookings().then((b) => setBookingCount(b.length)).catch(() => {});
+      // Cancelled / rejected stays don't count as booked.
+      hotelApi
+        .myBookings()
+        .then((b) => setBookingCount(b.filter((x: any) => !['cancelled', 'rejected', 'no_show'].includes(String(x.bookingStatus || x.status || '').toLowerCase())).length))
+        .catch(() => {});
     }, [refreshUser]),
   );
 
