@@ -8,15 +8,15 @@ export default function TabsLayout() {
   if (!token) return <Redirect href="/login" />;
   return (
     <Tabs
-      // Back from Bookings / Wallet / Profile returns to Home, not out of the app.
-      backBehavior="initialRoute"
+      // Back retraces the tabs you opened (Wallet -> Profile -> Home); Home itself exits (lib/backButton).
+      backBehavior="history"
       tabBar={(props) => <SuperTabBar {...props} />}
       screenOptions={{ headerShown: false }}
     >
       {/* Website bar: Home · Hotels · Taxi · Wedding · Profile (see SuperTabBar). Bookings and Wallet open from Profile. */}
       <Tabs.Screen name="index" options={{ title: 'Home' }} />
-      <Tabs.Screen name="bookings" options={{ title: 'Bookings', href: null }} />
-      <Tabs.Screen name="wallet" options={{ title: 'Wallet', href: null }} />
+      <Tabs.Screen name="bookings" options={{ title: 'Bookings' }} />
+      <Tabs.Screen name="wallet" options={{ title: 'Wallet' }} />
       <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
     </Tabs>
   );

@@ -28,6 +28,8 @@ const doc = (html: string) => `<!doctype html><html><head><meta name="viewport" 
   a{color:${colors.primary}}
   h1,h2,h3{line-height:1.25}
   *{max-width:100%;box-sizing:border-box}
+  #c *{font-family:inherit!important}
+  p:empty{display:none}
 </style></head><body><div id="c">${html}</div>
 <script>
   function send(){window.ReactNativeWebView&&window.ReactNativeWebView.postMessage(String(document.getElementById('c').scrollHeight))}
@@ -41,7 +43,7 @@ export default function HtmlView({ html }: { html?: string | null }) {
   if (!html) return null;
   if (Platform.OS === 'web') {
     // Dev preview only.
-    return <View>{React.createElement('div', { dangerouslySetInnerHTML: { __html: html } })}</View>;
+    return <View>{React.createElement('div', { style: { fontFamily: 'Roboto, -apple-system, sans-serif', fontSize: 15, lineHeight: 1.6, color: colors.text }, dangerouslySetInnerHTML: { __html: html.replace(/font-family:[^;"]*;?/gi, '') } })}</View>;
   }
   return (
     <WebView

@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { FlatList, View } from 'react-native';
+import { FlatList, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { BedDouble, Car, Heart } from 'lucide-react-native';
+import { ArrowLeft, BedDouble, Car, Heart } from 'lucide-react-native';
 import HotelBookingCard from '@/components/HotelBookingCard';
 import SegmentTabs from '@/components/SegmentTabs';
 import { Empty, ErrorView, Loading, Row, T, Chip } from '@/components/ui';
@@ -20,9 +20,12 @@ export default function Bookings() {
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.bg }}>
-      <View style={{ paddingHorizontal: space.lg, paddingTop: space.md }}>
+      <Row gap={12} style={{ paddingHorizontal: space.lg, paddingTop: space.md }}>
+        <Pressable onPress={() => router.navigate('/(tabs)/profile')} hitSlop={12} accessibilityLabel="Back">
+          <ArrowLeft size={22} color={colors.text} />
+        </Pressable>
         <T v="h1">My bookings</T>
-      </View>
+      </Row>
       <Row style={{ paddingHorizontal: space.lg, paddingTop: space.md }}>
         <Chip label="Stays" active={section === 'stays'} onPress={() => setSection('stays')} icon={<BedDouble size={14} color={section === 'stays' ? colors.white : colors.primary} />} />
         <Chip label="Rides & trips" active={section === 'rides'} onPress={() => router.push('/taxi/activity')} icon={<Car size={14} color={colors.primary} />} />

@@ -41,7 +41,7 @@ export default function DestinationDetail() {
   const stats = [
     { icon: IndianRupee, label: 'Avg cost', value: dest.avgCost || (dest.startingPrice ? `${formatWeddingPrice(dest.startingPrice)}+` : 'Varies') },
     { icon: Calendar, label: 'Best season', value: dest.bestSeason || 'Oct - Mar' },
-    { icon: Building2, label: 'Venues', value: `${venues.length}+ venues` },
+    { icon: Building2, label: 'Venues', value: venues.length ? `${venues.length} venue${venues.length === 1 ? '' : 's'}` : 'On request' },
     { icon: Star, label: 'Category', value: dest.category || 'Heritage' },
   ];
 

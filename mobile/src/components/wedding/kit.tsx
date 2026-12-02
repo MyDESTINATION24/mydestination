@@ -177,12 +177,14 @@ export function DestinationCard({ destination: d, width, saved, onToggleSave }: 
             ) : null}
           </Row>
         </View>
-        <Row gap={3} style={styles.venuePill}>
-          <Building2 size={11} color={W.gold} />
-          <T v="tiny" bold color={W.goldDark}>
-            {d.venueCount || d.venues?.length || 0} venues
-          </T>
-        </Row>
+        {d.venueCount || d.venues?.length ? (
+          <Row gap={3} style={styles.venuePill}>
+            <Building2 size={11} color={W.gold} />
+            <T v="tiny" bold color={W.goldDark}>
+              {d.venueCount || d.venues.length} venue{(d.venueCount || d.venues.length) === 1 ? '' : 's'}
+            </T>
+          </Row>
+        ) : null}
       </Row>
     </Pressable>
   );

@@ -1,9 +1,9 @@
 import React, { useCallback, useState } from 'react';
 import { FlatList, Modal, Pressable, StyleSheet, View } from 'react-native';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ArrowDownLeft, ArrowUpRight, Plus, Wallet as WalletIcon, X } from 'lucide-react-native';
+import { ArrowDownLeft, ArrowLeft, ArrowUpRight, Plus, Wallet as WalletIcon, X } from 'lucide-react-native';
 import { Badge, Button, Empty, Field, InfoRow, Loading, Row, statusTone, T } from '@/components/ui';
 import { useToast } from '@/components/toast';
 import { errorMessage } from '@/lib/api';
@@ -79,6 +79,14 @@ export default function WalletTab() {
           <>
             <LinearGradient colors={[colors.primaryDark, colors.primary]} style={styles.hero}>
               <SafeAreaView edges={['top']}>
+                <Row gap={10} style={{ marginBottom: space.lg }}>
+                  <Pressable onPress={() => router.navigate('/(tabs)/profile')} hitSlop={12} accessibilityLabel="Back">
+                    <ArrowLeft size={22} color={colors.white} />
+                  </Pressable>
+                  <T v="h3" color={colors.white}>
+                    My wallet
+                  </T>
+                </Row>
                 <Row gap={8}>
                   <WalletIcon size={18} color="#CFE9DD" />
                   <T v="small" color="#CFE9DD">

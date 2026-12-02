@@ -130,7 +130,7 @@ export default function HotelCheckout() {
           <Row gap={10}>
             <Users size={18} color={colors.primary} />
             <T>
-              {wholeUnit ? '' : `${guests.rooms} ${unitLabel(property.propertyType).toLowerCase()} · `}
+              {wholeUnit ? '' : `${guests.rooms} ${unitLabel(property.propertyType).toLowerCase().replace(guests.rooms === 1 ? /s$/ : /$^/, '')} · `}
               {guests.adults} adult{guests.adults > 1 ? 's' : ''}
               {guests.children ? ` · ${guests.children} child${guests.children > 1 ? 'ren' : ''}` : ''}
             </T>

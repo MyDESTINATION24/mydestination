@@ -139,7 +139,7 @@ export default function HotelSearch() {
           data={results.data || []}
           keyExtractor={(p) => p._id}
           contentContainerStyle={{ padding: space.lg, paddingTop: 0, gap: space.lg, paddingBottom: 40 }}
-          ListHeaderComponent={<T v="small">{(results.data || []).length} stays found</T>}
+          ListHeaderComponent={<T v="small">{(results.data || []).length} {(results.data || []).length === 1 ? 'stay' : 'stays'} found</T>}
           refreshing={results.refreshing}
           onRefresh={results.refresh}
           renderItem={({ item }) => <PropertyCard property={item} saved={saved.isSaved(item._id)} onToggleSave={saved.toggle} />}

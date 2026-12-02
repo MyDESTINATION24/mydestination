@@ -41,6 +41,7 @@ export default function PropertyDetail() {
   const saved = useSavedHotels();
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [tripY, setTripY] = useState(0);
+  const [roomsY, setRoomsY] = useState(0);
 
   const detail = useApi(() => hotelApi.detail(String(id)), [id]);
   const reviews = useApi(() => hotelApi.reviews(String(id)).catch(() => []), [id]);
@@ -123,6 +124,7 @@ export default function PropertyDetail() {
     }
     if (!room) {
       toast(`Please select a ${unitLabel(type).toLowerCase().replace(/s$/, '')}`, 'error');
+      scrollRef.current?.scrollTo({ y: roomsY - 20, animated: true });
       return;
     }
     if (!token) {
@@ -275,6 +277,7 @@ export default function PropertyDetail() {
           {/* Rooms */}
           {!whole && rooms.length ? (
             <>
+              <View onLayout={(e) => setRoomsY(e.nativeEvent.layout.y)} />
               <SectionTitle title={`Choose your ${unitLabel(type).toLowerCase().replace(/s$/, '')}`} />
               {rooms.map((r) => {
                 const active = room?._id === r._id;
@@ -531,7 +534,7 @@ export default function PropertyDetail() {
             </>
           )}
         </View>
-        <Button title={dates.checkIn && dates.checkOut ? 'Book now' : 'Select dates'} onPress={book} loading={booking} style={{ paddingHorizontal: space.xxl }} />
+        <Button title={!dates.checkIn || !dates.checkOut ? 'Select dates' : !whole && rooms.length && !room ? `Choose a ${unitLabel(type).toLowerCase().replace(/s$/, '')}` : 'Book now'} onPress={book} loading={booking} style={{ paddingHorizontal: space.xxl }} />
       </SafeAreaView>
 
       <DateRangePicker
