@@ -42,7 +42,7 @@ import articleRoutes from './modules/marketing/routes/articleRoutes.js';
 import contentSectionRoutes from './modules/marketing/routes/contentSectionRoutes.js';
 import appServiceRoutes from './modules/marketing/routes/appServiceRoutes.js';
 import { phonePeWebhookHandler } from './services/phonepeWebhook.js';
-import { mediaRequestHandlers } from './services/mediaStorage.js';
+import { inlineImagesToFiles, mediaRequestHandlers } from './services/mediaStorage.js';
 import vendorRoutes from './modules/vendor/routes/vendorRoutes.js';
 import { taxiRouter } from './modules/taxi/routes/index.js';
 import { configureTaxiSocketServer } from './modules/taxi/socket/index.js';
@@ -190,6 +190,8 @@ app.use((req, res, next) => {
 // Per-IP flood guard for every API route (after CORS so a 429 still carries
 // CORS headers the browser can read). Webhooks are exempt inside the limiter.
 app.use('/api', globalApiLimiter);
+// Base64 images stored in old records -> /media WebP links (GET responses only).
+app.use('/api', inlineImagesToFiles);
 
 // Routes
 app.get('/', (req, res) => {

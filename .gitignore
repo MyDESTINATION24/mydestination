@@ -16,4 +16,6 @@ PROJECT-NOTES.md
 
 # Uploaded media stored on the server (services/mediaStorage.js)
 backend/media/
+# Resized copies of media (?w=), regenerated on demand
+backend/media-cache/
 node_modules

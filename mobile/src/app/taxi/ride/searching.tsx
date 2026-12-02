@@ -206,10 +206,10 @@ export default function Searching() {
   }, []);
 
   const cancel = () =>
-    Alert.alert('Cancel this ride request?', undefined, [
+    Alert.alert(isParcel ? 'Cancel this delivery request?' : 'Cancel this ride request?', undefined, [
       { text: 'Keep searching', style: 'cancel' },
       {
-        text: 'Cancel ride',
+        text: isParcel ? 'Cancel delivery' : 'Cancel ride',
         style: 'destructive',
         onPress: async () => {
           cancelled.current = true;
@@ -372,7 +372,7 @@ export default function Searching() {
               {summary.pricingNegotiationMode !== 'none' && summary.userMaxBidFare + summary.bidStepAmount <= (summary.bidCeilingMaxFare || Infinity) ? (
                 <Button title={`Raise fare by ₹${summary.bidStepAmount}`} variant="secondary" loading={busy} onPress={raiseFare} />
               ) : null}
-              <Button title="Cancel ride" variant="outline" style={{ borderColor: colors.danger }} onPress={cancel} />
+              <Button title={isParcel ? 'Cancel delivery' : 'Cancel ride'} variant="outline" style={{ borderColor: colors.danger }} onPress={cancel} />
             </>
           )}
         </ScrollView>

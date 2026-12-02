@@ -1,9 +1,9 @@
 import React from 'react';
 import {
   ActivityIndicator,
+  PixelRatio,
   Pressable,
   RefreshControl,
-  ScrollView,
   StyleProp,
   StyleSheet,
   Text,
@@ -12,6 +12,7 @@ import {
   TextStyle,
   View,
   ViewStyle,
+  useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView, Edge, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardAvoidingView, KeyboardAwareScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
@@ -383,7 +384,12 @@ export function Img({
   local?: number | object;
   position?: 'top' | 'center' | 'bottom';
 }) {
-  const src = mediaUrl(uri);
+  const { width: screenWidth } = useWindowDimensions();
+  // Ask the server for an image about as wide as it's drawn (in device pixels):
+  // a numeric style width when there is one, otherwise the screen width.
+  const drawn = Number(StyleSheet.flatten(style)?.width);
+  const px = Math.round((Number.isFinite(drawn) && drawn > 0 ? drawn : screenWidth) * PixelRatio.get());
+  const src = mediaUrl(uri, px);
   const photo = !!src || local != null;
   return (
     <Image
