@@ -11,7 +11,8 @@ import { clearReg, getReg, saveReg } from '@/lib/regSession';
 /** Website OTPVerification: 4-digit code, login or registration. */
 export default function Otp() {
   const { signIn } = useAuth();
-  const session = getReg();
+  // Read once: clearReg() after a successful sign-in must not empty the phone and bounce back to /login.
+  const [session] = useState(() => getReg());
   const phone = String(session.phone || '').replace(/\D/g, '').slice(-10);
   const role = normalizeRole(session.role);
   const isLogin = Boolean(session.loginMode);

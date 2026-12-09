@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { Briefcase, Building2, Bus, Check, Sparkles, UserRound, Users } from 'lucide-react-native';
 import * as WebBrowser from 'expo-web-browser';
 import { Button, Field, T } from '@/components/ui';
 import AuthShell from '@/components/AuthShell';
 import { colors, radius, space } from '@/theme';
 import { errorMessage, req } from '@/lib/api';
-import { Role } from '@/lib/auth';
+import { Role, useAuth } from '@/lib/auth';
 import { getReg, saveReg } from '@/lib/regSession';
 import { SITE_URL } from '@/lib/config';
 
@@ -40,6 +40,7 @@ const HIGHLIGHT: Record<Role, string> = {
 };
 
 export default function Login() {
+  const { token } = useAuth();
   const params = useLocalSearchParams<{ mode?: string }>();
   const isLogin = params.mode !== 'register';
   const stored = getReg();
@@ -91,6 +92,9 @@ export default function Login() {
       setLoading(false);
     }
   };
+
+  // Already signed in: the entry route sends you to your portal.
+  if (token) return <Redirect href="/" />;
 
   return (
     <AuthShell>
