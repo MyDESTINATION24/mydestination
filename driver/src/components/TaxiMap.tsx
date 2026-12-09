@@ -1,11 +1,8 @@
 import React, { forwardRef, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { WebView } from 'react-native-webview';
-import { MapPin } from 'lucide-react-native';
-import { T } from './ui';
 import { useMapsKey } from '@/lib/taxi/geo';
 import { taxiMapHtml } from './taxiMapHtml';
-import { colors } from '@/theme';
 
 export type MapMarker = {
   key: string;
@@ -31,9 +28,9 @@ type Props = {
 };
 
 /**
- * Taxi map, drawn in a WebView: the Google Maps JavaScript map with the key from
- * the backend (admin → Map APIs) or Leaflet + OpenStreetMap when there's no
- * key. The native Google map needs an Android-registered key and crashed the
+ * Taxi map, drawn in a WebView (an iframe on web). Provider and key follow the
+ * admin panel (Admin → Map APIs): Google Maps with the admin's key, or Leaflet +
+ * OpenStreetMap when the admin picks OpenStreetMap or sets no key. The native Google map needs an Android-registered key and crashed the
  * app without one, so it isn't used.
  */
 const COLORS: Record<MapMarker['kind'], string> = { pickup: '#16A34A', drop: '#DC2626', stop: '#F59E0B', driver: '#0F172A', me: '#2563EB' };
@@ -75,24 +72,50 @@ const TaxiMap = forwardRef<any, Props>(function TaxiMap(props, _ref) {
     };
   }, [props.center, props.zoomDelta, props.fitToMarkers, props.markers, props.route]);
 
+  const frame = useRef<any>(null);
+  const onCenter = useRef(props.onRegionChangeComplete);
+  onCenter.current = props.onRegionChangeComplete;
+  const handle = (data: string) => {
+    try {
+      const msg = JSON.parse(data);
+      if (msg.type === 'ready') setReady(true);
+      else if (msg.type === 'center') onCenter.current?.({ latitude: msg.lat, longitude: msg.lng });
+    } catch {
+      // ignore
+    }
+  };
+
+  // Web: the same page in an iframe, talking over postMessage.
   useEffect(() => {
-    if (!ready || Platform.OS === 'web') return;
+    if (Platform.OS !== 'web') return;
+    const on = (e: MessageEvent) => {
+      if (e.source && e.source === frame.current?.contentWindow && typeof e.data?.__taxiMap === 'string') handle(e.data.__taxiMap);
+    };
+    window.addEventListener('message', on);
+    return () => window.removeEventListener('message', on);
+  }, []);
+
+  useEffect(() => {
+    if (!ready) return;
+    if (Platform.OS === 'web') {
+      frame.current?.contentWindow?.__draw?.(state);
+      lastCenter.current = state.centerKey;
+      return;
+    }
     web.current?.injectJavaScript(`window.__draw(${JSON.stringify(state)});true;`);
     lastCenter.current = state.centerKey;
   }, [ready, state]);
 
   if (Platform.OS === 'web') {
     return (
-      <View style={[styles.web, props.style]}>
-        <MapPin size={28} color={colors.primary} />
-        <T v="small" center>
-          Map preview is available in the Android app
-        </T>
-        {props.center ? (
-          <T v="tiny" center>
-            {props.center.latitude.toFixed(4)}, {props.center.longitude.toFixed(4)}
-          </T>
-        ) : null}
+      <View style={[{ overflow: 'hidden', backgroundColor: '#E6EFEA' }, props.style]}>
+        {React.createElement('iframe', {
+          key: source.html,
+          ref: frame,
+          srcDoc: source.html,
+          title: 'Map',
+          style: { position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0 },
+        })}
         {props.children}
       </View>
     );
@@ -110,15 +133,7 @@ const TaxiMap = forwardRef<any, Props>(function TaxiMap(props, _ref) {
         geolocationEnabled={false}
         setSupportMultipleWindows={false}
         overScrollMode="never"
-        onMessage={(e) => {
-          try {
-            const msg = JSON.parse(e.nativeEvent.data);
-            if (msg.type === 'ready') setReady(true);
-            else if (msg.type === 'center') props.onRegionChangeComplete?.({ latitude: msg.lat, longitude: msg.lng });
-          } catch {
-            // ignore
-          }
-        }}
+        onMessage={(e) => handle(e.nativeEvent.data)}
         onShouldStartLoadWithRequest={(req) => !/^(intent|market|geo):/i.test(req.url)}
       />
       {props.children}
@@ -127,7 +142,3 @@ const TaxiMap = forwardRef<any, Props>(function TaxiMap(props, _ref) {
 });
 
 export default TaxiMap;
-
-const styles = StyleSheet.create({
-  web: { backgroundColor: '#E6EFEA', alignItems: 'center', justifyContent: 'center', gap: 6, padding: 16 },
-});

@@ -20,24 +20,41 @@ export type Place = { id: string; title: string; subtitle?: string; coords?: Lng
 /* ---------------- Maps key (from the backend) ---------------- */
 
 const KEY_CACHE = 'md_maps_key';
+const TYPE_CACHE = 'md_map_type';
 // Build-time key (app.config.js) only as a last resort; the backend's admin setting wins.
 let KEY: string = (Constants.expoConfig?.extra as any)?.googleMapsKey || '';
+// Admin → Map APIs → map type: 'google_map' (default) or 'open_street' (no Google at all).
+let TYPE = 'google_map';
 let loading: Promise<string> | null = null;
 const listeners = new Set<(k: string) => void>();
+/** The key the app may use: none when the admin picked OpenStreetMap. */
+const effectiveKey = () => (TYPE === 'open_street' ? '' : KEY);
+const notify = () => listeners.forEach((l) => l(effectiveKey()));
 const setKey = (k: string) => {
   if (!k || k === KEY) return;
   KEY = k;
-  listeners.forEach((l) => l(k));
+  notify();
+};
+const setType = (t: string) => {
+  if (!t || t === TYPE) return;
+  TYPE = t;
+  notify();
 };
 
 /** Loads the key once per app start: cached value first, then the server. */
 export function loadMapsKey(): Promise<string> {
   if (loading) return loading;
   loading = (async () => {
-    const cached = await storage.get(KEY_CACHE).catch(() => null);
+    const [cached, cachedType] = await Promise.all([storage.get(KEY_CACHE).catch(() => null), storage.get(TYPE_CACHE).catch(() => null)]);
+    if (cachedType) setType(cachedType);
     if (cached) setKey(cached);
     try {
       const res = await taxiApi.get('/common/map-config');
+      const t = String(res.data?.data?.map_type || '').trim();
+      if (t) {
+        setType(t);
+        await storage.set(TYPE_CACHE, t);
+      }
       const k = String(res.data?.data?.google_map_key || '').trim();
       if (k) {
         setKey(k);
@@ -46,18 +63,18 @@ export function loadMapsKey(): Promise<string> {
     } catch {
       loading = null; // retry next time (e.g. not signed in yet)
     }
-    return KEY;
+    return effectiveKey();
   })();
   return loading;
 }
 
 /** Current key ('' = no Google services). */
-export const mapsKey = () => KEY;
-const hasGoogle = () => Boolean(KEY);
+export const mapsKey = () => effectiveKey();
+const hasGoogle = () => Boolean(effectiveKey());
 
 /** React hook: the key, updating once the backend answers. */
 export function useMapsKey(): string {
-  const [k, setK] = useState(KEY);
+  const [k, setK] = useState(effectiveKey());
   useEffect(() => {
     listeners.add(setK);
     loadMapsKey().then(setK);
