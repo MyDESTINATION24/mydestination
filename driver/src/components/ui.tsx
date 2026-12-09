@@ -189,6 +189,7 @@ export function Button({
   icon,
   style,
   small,
+  textColor,
 }: {
   title: string;
   onPress?: () => void;
@@ -198,6 +199,8 @@ export function Button({
   icon?: React.ReactNode;
   style?: StyleProp<ViewStyle>;
   small?: boolean;
+  /** Label colour when the button sits on a custom background. */
+  textColor?: string;
 }) {
   const palette = {
     primary: { bg: colors.primary, fg: colors.white, border: colors.primary },
@@ -224,7 +227,7 @@ export function Button({
       ) : (
         <Row gap={8}>
           {icon}
-          <Text style={{ color: palette.fg, fontWeight: '700', fontSize: small ? 13 : 15 }}>{title}</Text>
+          <Text style={{ color: textColor || palette.fg, fontWeight: '700', fontSize: small ? 13 : 15 }}>{title}</Text>
         </Row>
       )}
     </Pressable>

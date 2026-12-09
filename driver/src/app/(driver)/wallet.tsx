@@ -151,9 +151,9 @@ export default function DriverWallet() {
           ) : null}
           <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.md }}>
             {rules.walletEnabled ? (
-              <Button title="Top up" small icon={<Plus size={16} color={colors.primary} />} style={{ flex: 1, backgroundColor: colors.accent, borderColor: colors.accent }} onPress={() => openSheet('topup')} />
+              <Button title="Top up" small icon={<Plus size={16} color={colors.primary} />} textColor={colors.primary} style={{ flex: 1, backgroundColor: colors.accent, borderColor: colors.accent }} onPress={() => openSheet('topup')} />
             ) : null}
-            {rules.transferEnabled ? <Button title="Withdraw" small variant="outline" style={{ flex: 1, borderColor: colors.white }} onPress={() => openSheet('withdraw')} /> : null}
+            {rules.transferEnabled ? <Button title="Withdraw" small variant="outline" textColor={colors.white} style={{ flex: 1, borderColor: colors.white }} onPress={() => openSheet('withdraw')} /> : null}
           </View>
         </View>
 
