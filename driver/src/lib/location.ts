@@ -5,6 +5,9 @@ export type Coords = [number, number];
 
 let last: Coords | null = null;
 export const lastCoords = () => last;
+export const setLastCoords = (c: Coords) => {
+  last = c;
+};
 
 export async function ensureLocationPermission(): Promise<boolean> {
   const cur = await Location.getForegroundPermissionsAsync();

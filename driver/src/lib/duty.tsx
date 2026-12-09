@@ -6,6 +6,7 @@ import { useAuth } from './auth';
 import * as socket from './socket';
 import { Coords, currentCoords, lastCoords } from './location';
 import { playRideAlert, stopRideAlert } from './alertSound';
+import { clearRideNotification, inBackground, notifyRideRequest, startBackgroundDuty, stopBackgroundDuty } from './backgroundDuty';
 import { RideRequest, documentBlockers, fetchActiveJob, findActiveJob, formatDateTime, isFuture, isOwnerManaged, toRequest, walletAlert } from './jobs';
 
 /**
@@ -82,6 +83,7 @@ export function DutyProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => socket.onSocketStatus(setSocketStatus), []);
 
   const showRequest = useCallback((r: RideRequest | null) => {
+    if (!r || r.rideId !== requestRef.current?.rideId) clearRideNotification(requestRef.current?.rideId);
     requestRef.current = r;
     setRequest(r);
     if (r) playRideAlert();
@@ -137,13 +139,23 @@ export function DutyProvider({ children }: { children: React.ReactNode }) {
   }, [isOnline, refresh]);
 
   // Socket listeners + periodic location while online.
+  // Online → foreground service keeps rides and location coming in the background.
+  useEffect(() => {
+    if (role !== 'driver') return;
+    if (isOnline) startBackgroundDuty();
+    else stopBackgroundDuty();
+  }, [isOnline, role]);
+
   useEffect(() => {
     if (!isOnline) return;
     socket.connectSocket();
     const offs = [
       socket.on('rideRequest', (data: any) => {
         if (alertRef.current.blocked) return;
-        showRequest(toRequest(data));
+        const r = toRequest(data);
+        showRequest(r);
+        // Minimised / screen off: a heads-up notification; tapping it brings the request sheet up.
+        if (inBackground()) notifyRideRequest({ rideId: r.rideId, pickup: r.pickup, fare: r.fare, serviceType: data?.serviceType });
         setStatus('New booking received.');
       }),
       socket.on('rideRequestClosed', ({ rideId, reason, message }: any = {}) => {

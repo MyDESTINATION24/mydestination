@@ -45,7 +45,8 @@ One screen with Reservations (complete / no-show / cancel → `PATCH /drivers/po
 ## Open items
 - **Web preview:** add to `.claude/launch.json` (a hook blocked this session from editing it):
   `{"name":"driver-web","runtimeExecutable":"npx","runtimeArgs":["expo","start","--web","--port","8082"],"cwd":"driver","port":8082,"env":{"BROWSER":"none","EXPO_NO_TELEMETRY":"1"}}`
-- **Firebase:** push needs a `google-services.json` with an Android app for `com.mydestination.driver` (not created yet; push degrades gracefully without it).
+- **Background duty (Ola/Uber style):** `src/lib/backgroundDuty.ts`. Going online starts an Android foreground service ("You're online") with background location (`expo-task-manager`), so the socket and location keep running when minimised or the screen is off. A request that arrives in the background raises a heads-up notification on the max-importance `ride_requests` channel. Needs "Allow all the time" location; without it the app falls back to foreground-only. Only testable on a device build, not in the web preview.
+- **Firebase:** push for a killed app needs `google-services.json` with an Android app `com.mydestination.driver` in Firebase project `my-destination-45c93` (the one the backend sends from). Not created yet. The backend already sends ride-request pushes to the `ride_requests` channel.
 - **Lint:** `npx eslint src` still flags React-compiler rules (refs read during render, setState in effects) mostly in files copied from `mobile/`; typecheck is clean.
 - **Not tested against the live API** with a signed-in account in each role.
 - No APK built.

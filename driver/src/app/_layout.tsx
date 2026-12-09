@@ -13,6 +13,8 @@ import OfflineBanner from '@/components/OfflineBanner';
 import { ToastProvider } from '@/components/toast';
 import { colors } from '@/theme';
 import '@/lib/webAlert';
+// Defines the background location task; must load before any screen.
+import '@/lib/backgroundDuty';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 // Splash can never hang: hide after 6s whatever happens.

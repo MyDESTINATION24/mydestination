@@ -23,7 +23,11 @@
         "ACCESS_COARSE_LOCATION",
         "CAMERA",
         "POST_NOTIFICATIONS",
-        "WAKE_LOCK"
+        "WAKE_LOCK",
+        "ACCESS_BACKGROUND_LOCATION",
+        "FOREGROUND_SERVICE",
+        "FOREGROUND_SERVICE_LOCATION",
+        "VIBRATE"
       ],
       "predictiveBackGestureEnabled": false
     },
@@ -48,7 +52,10 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "MD Driver uses your location to send you nearby ride requests and share your position with riders during a trip."
+          "locationWhenInUsePermission": "MD Driver uses your location to send you nearby ride requests and share your position with riders during a trip.",
+          "locationAlwaysAndWhenInUsePermission": "MD Driver uses your location while you are online, even when the app is closed or not in use, so nearby riders can find you and you keep receiving ride requests.",
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
         }
       ],
       [

@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { req, setAuthHandlers, setAuthTokens, unwrap } from './api';
+import { stopBackgroundDuty } from './backgroundDuty';
 import { storage } from './storage';
 
 /**
@@ -86,6 +87,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const roleRef = useRef<Role>('driver');
 
   const signOut = useCallback(async () => {
+    stopBackgroundDuty();
     setAuthTokens(null, null);
     setToken(null);
     setDriver(null);

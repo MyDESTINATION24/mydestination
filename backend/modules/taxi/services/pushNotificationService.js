@@ -178,7 +178,15 @@ const sendPushToTargets = async ({
         // that was offline during dispatch would otherwise light up with "New
         // ride request" for a ride that finished hours ago.
         ...(ttlSeconds > 0 ? { ttl: ttlSeconds * 1000 } : {}),
-        notification: image ? { imageUrl: image } : undefined,
+        // Ride requests go to the driver app's max-importance "ride_requests" channel
+        // (heads-up, loud, on the lock screen). Apps without that channel fall back
+        // to their default one, so this is safe for every recipient.
+        notification:
+          safeData.type === 'ride_request'
+            ? { channelId: 'ride_requests', sound: 'default', priority: 'max', visibility: 'public', ...(image ? { imageUrl: image } : {}) }
+            : image
+              ? { imageUrl: image }
+              : undefined,
       },
       ...(ttlSeconds > 0
         ? { apns: { headers: { 'apns-expiration': String(Math.floor(Date.now() / 1000) + ttlSeconds) } } }
