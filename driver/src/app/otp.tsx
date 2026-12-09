@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { View } from 'react-native';
 import { router } from 'expo-router';
-import { Button, Header, Screen, T } from '@/components/ui';
+import { Button, T } from '@/components/ui';
+import AuthShell from '@/components/AuthShell';
 import OtpInput from '@/components/OtpInput';
 import { colors, space } from '@/theme';
 import { errorMessage, req, unwrap } from '@/lib/api';
@@ -82,10 +82,8 @@ export default function Otp() {
   };
 
   return (
-    <View style={{ flex: 1 }}>
-      <Header title="Verify number" />
-      <Screen contentStyle={{ padding: space.xl }}>
-        <T v="h1">Enter OTP</T>
+    <AuthShell>
+        <T v="h1" style={{ color: colors.maroon }}>Verify your number</T>
         <T v="small" style={{ marginTop: 4, marginBottom: space.xl }}>
           We sent a 4-digit code to +91 {phone}
         </T>
@@ -112,11 +110,10 @@ export default function Otp() {
             {info}
           </T>
         ) : null}
-        <Button title="Verify & Continue" loading={loading} onPress={() => verify()} style={{ marginTop: space.xl }} disabled={otp.length !== 4} />
+        <Button title="Verify & Continue" loading={loading} onPress={() => verify()} style={{ marginTop: space.xl, backgroundColor: colors.maroon, borderColor: colors.maroon, borderRadius: 16, paddingVertical: 16 }} disabled={otp.length !== 4} />
         <T v="small" center style={{ marginTop: space.lg }} color={timer > 0 ? colors.textMuted : colors.info} onPress={resend}>
           {timer > 0 ? `Resend code in ${timer}s` : 'Resend code'}
         </T>
-      </Screen>
-    </View>
+    </AuthShell>
   );
 }

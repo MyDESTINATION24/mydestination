@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Briefcase, Building2, Bus, Check, Sparkles, UserRound, Users } from 'lucide-react-native';
 import * as WebBrowser from 'expo-web-browser';
-import { Button, Field, Header, Screen, T } from '@/components/ui';
+import { Button, Field, T } from '@/components/ui';
+import AuthShell from '@/components/AuthShell';
 import { colors, radius, space } from '@/theme';
 import { errorMessage, req } from '@/lib/api';
 import { Role } from '@/lib/auth';
@@ -47,6 +48,8 @@ export default function Login() {
   const [agreed, setAgreed] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  // A message from the other mode (e.g. 'already registered') must not follow you across.
+  useEffect(() => setError(''), [isLogin, role]);
   const roles = isLogin ? LOGIN_ROLES : LOGIN_ROLES.filter((r) => r.id !== 'service_center_staff');
 
   const send = async () => {
@@ -90,15 +93,13 @@ export default function Login() {
   };
 
   return (
-    <View style={{ flex: 1 }}>
-      <Header title={isLogin ? 'Sign in' : 'Create account'} />
-      <Screen contentStyle={{ padding: space.xl }}>
+    <AuthShell>
         <View style={styles.badge}>
           <T v="tiny" bold color={colors.maroon}>
             {isLogin ? `${TITLES[role].toUpperCase()} LOGIN` : 'JOIN MY DESTINATION'}
           </T>
         </View>
-        <T v="h1" style={{ marginTop: space.md }}>
+        <T v="h1" style={{ marginTop: space.md, color: colors.maroon }}>
           {isLogin ? `${TITLES[role]} Login` : `Become a ${TITLES[role]}`}
         </T>
         <T v="small" style={{ marginTop: 4 }}>
@@ -113,7 +114,7 @@ export default function Login() {
             const active = role === id;
             return (
               <Pressable key={id} onPress={() => setRole(id)} style={[styles.role, active && styles.roleActive]}>
-                <Icon size={20} color={active ? colors.white : colors.text} />
+                <Icon size={20} color={active ? colors.brandYellow : colors.maroon} />
                 <T v="tiny" bold color={active ? colors.white : colors.text}>
                   {label}
                 </T>
@@ -138,7 +139,7 @@ export default function Login() {
         />
 
         <Pressable onPress={() => setAgreed((a) => !a)} style={styles.terms}>
-          <View style={[styles.check, agreed && { backgroundColor: colors.primary, borderColor: colors.primary }]}>
+          <View style={[styles.check, agreed && { backgroundColor: colors.maroon, borderColor: colors.maroon }]}>
             {agreed ? <Check size={14} color={colors.white} /> : null}
           </View>
           <T v="small" style={{ flex: 1 }}>
@@ -154,15 +155,14 @@ export default function Login() {
           </T>
         </View>
 
-        <Button title="Send OTP" loading={loading} onPress={send} disabled={phone.length !== 10} />
+        <Button title="Send OTP" loading={loading} onPress={send} disabled={phone.length !== 10} style={styles.cta} />
         <Button
           title={isLogin ? 'New here? Create an account' : 'Already registered? Sign in'}
           variant="ghost"
           style={{ marginTop: space.sm }}
           onPress={() => router.setParams({ mode: isLogin ? 'register' : 'login' })}
         />
-      </Screen>
-    </View>
+    </AuthShell>
   );
 }
 
@@ -186,7 +186,8 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.card,
   },
-  roleActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  roleActive: { backgroundColor: colors.maroon, borderColor: colors.maroon },
+  cta: { backgroundColor: colors.maroon, borderColor: colors.maroon, borderRadius: 16, paddingVertical: 16 },
   terms: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: 6 },
   check: {
     width: 22,
