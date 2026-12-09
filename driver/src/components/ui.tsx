@@ -6,14 +6,13 @@ import {
   RefreshControl,
   StyleProp,
   StyleSheet,
-  Text,
-  TextInput,
   TextInputProps,
   TextStyle,
   View,
   ViewStyle,
   useWindowDimensions,
 } from 'react-native';
+import { Text, TextInput } from './AppText';
 import { SafeAreaView, Edge, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardAvoidingView, KeyboardAwareScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import { router } from 'expo-router';

@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "MD Driver",
+    "name": "My Destination",
     "slug": "mydestination-driver",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -56,8 +56,8 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "MD Driver uses your location to send you nearby ride requests and share your position with riders during a trip.",
-          "locationAlwaysAndWhenInUsePermission": "MD Driver uses your location while you are online, even when the app is closed or not in use, so nearby riders can find you and you keep receiving ride requests.",
+          "locationWhenInUsePermission": "My Destination uses your location to send you nearby ride requests and share your position with riders during a trip.",
+          "locationAlwaysAndWhenInUsePermission": "My Destination uses your location while you are online, even when the app is closed or not in use, so nearby riders can find you and you keep receiving ride requests.",
           "isAndroidBackgroundLocationEnabled": true,
           "isAndroidForegroundServiceEnabled": true
         }
@@ -65,8 +65,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "MD Driver needs your photos to upload your documents and profile picture.",
-          "cameraPermission": "MD Driver needs the camera to photograph your documents."
+          "photosPermission": "My Destination needs your photos to upload your documents and profile picture.",
+          "cameraPermission": "My Destination needs the camera to photograph your documents."
         }
       ],
       [

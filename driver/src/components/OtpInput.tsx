@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text, TextInput } from './AppText';
 import { colors, radius } from '@/theme';
 
 /** Six boxes driven by one hidden input, so paste and SMS autofill work. */

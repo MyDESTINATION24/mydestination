@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
-import { useFonts, Inter_700Bold, Inter_800ExtraBold, Inter_900Black } from '@expo-google-fonts/inter';
+import { useFonts, Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold, Inter_900Black } from '@expo-google-fonts/inter';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { AuthProvider, useAuth } from '@/lib/auth';
@@ -22,7 +22,7 @@ setTimeout(() => SplashScreen.hideAsync().catch(() => {}), 6000);
 
 function RootStack() {
   const { ready: authReady, token } = useAuth();
-  const [fontsLoaded, fontError] = useFonts({ Inter_700Bold, Inter_800ExtraBold, Inter_900Black });
+  const [fontsLoaded, fontError] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold, Inter_900Black });
   const ready = authReady && (fontsLoaded || !!fontError);
   useAndroidBack();
   usePushNotifications(token, ready);
