@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "MD Hotel Partner",
+    "name": "My Destination Hotel Partner",
     "slug": "mydestination-hotel-partner",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -14,7 +14,7 @@
     "android": {
       "package": "com.mydestination.partner",
       "adaptiveIcon": {
-        "backgroundColor": "#FED501",
+        "backgroundColor": "#FE0000",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
@@ -37,8 +37,8 @@
         "expo-splash-screen",
         {
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 220,
-          "backgroundColor": "#FED501"
+          "imageWidth": 240,
+          "backgroundColor": "#FE0000"
         }
       ],
       "expo-secure-store",
@@ -47,14 +47,14 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "MD Hotel Partner uses your location to fill in your property's address."
+          "locationWhenInUsePermission": "My Destination Hotel Partner uses your location to fill in your property's address."
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "MD Hotel Partner needs your photos to upload property pictures and documents.",
-          "cameraPermission": "MD Hotel Partner needs the camera to photograph your property and documents."
+          "photosPermission": "My Destination Hotel Partner needs your photos to upload property pictures and documents.",
+          "cameraPermission": "My Destination Hotel Partner needs the camera to photograph your property and documents."
         }
       ],
       [
