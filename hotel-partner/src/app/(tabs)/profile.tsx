@@ -165,7 +165,7 @@ export default function Profile() {
         <Card padded={false} style={{ marginTop: space.md }}>
           <ListItem title="Log out" danger left={<LogOut size={18} color={colors.danger} />} onPress={logout} />
         </Card>
-        <T v="tiny" center style={{ marginTop: space.lg }}>MD Hotel Partner · v1.0.0</T>
+        <T v="tiny" center style={{ marginTop: space.lg }}>My Destination Hotel Partner · v1.0.0</T>
       </Screen>
       <OtpSheet open={otpOpen} phone={form.phone} title="Verify your new number" loading={saving} onSubmit={(otp) => save(otp)} onResend={sendPhoneOtp} onClose={() => setOtpOpen(false)} />
     </>
