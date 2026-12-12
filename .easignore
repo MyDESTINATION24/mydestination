@@ -31,3 +31,10 @@ mobile/ios/
 mobile/.expo/
 mobile/dist/
 mobile/web-build/
+
+# hotel-partner build output
+hotel-partner/android/
+hotel-partner/ios/
+hotel-partner/.expo/
+hotel-partner/dist/
+hotel-partner/web-build/
