@@ -102,6 +102,7 @@ const UserLogin = ({ theme = 'hotel' }) => {
         const newOtp = [...otp];
         newOtp[index] = value;
         setOtp(newOtp);
+        if (value) setError('');
 
         if (value && index < 5) {
             document.getElementById(`otp-${index + 1}`)?.focus();
@@ -216,6 +217,10 @@ const UserLogin = ({ theme = 'hotel' }) => {
                 }, 1500);
             } else {
                 setError(err.message || 'Verification failed');
+                // Empty the boxes so the same rejected code is not sent again: repeats
+                // use up the attempts and then lock the number for 15 minutes.
+                setOtp(['', '', '', '', '', '']);
+                document.getElementById('otp-0')?.focus();
             }
         } finally {
             setLoading(false);
@@ -411,6 +416,15 @@ const UserLogin = ({ theme = 'hotel' }) => {
                                             />
                                         ))}
                                     </div>
+
+                                    {error && (
+                                        <div
+                                            role="alert"
+                                            className="text-red-500 text-[11px] font-bold text-center bg-red-50 py-3 px-4 rounded-xl border border-red-100"
+                                        >
+                                            {error}
+                                        </div>
+                                    )}
 
                                     <div className="text-center">
                                         {canResend ? (
