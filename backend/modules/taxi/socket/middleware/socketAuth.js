@@ -1,5 +1,6 @@
 import { ApiError } from '../../../../utils/ApiError.js';
 import User from '../../../user/models/User.js';
+import { isReadOnlyAdminPayload, readOnlySocketFilter } from '../../../../middlewares/readOnlyAdmin.js';
 import { verifyAccessToken } from '../../services/tokenService.js';
 
 export const getIdentityFromSocket = (socket) => {
@@ -23,6 +24,11 @@ export const attachSocketAuth = (io) => {
         if (!user || user.deletedAt || user.isActive === false || user.active === false) {
           throw new ApiError(401, 'User account is not active');
         }
+      }
+
+      // A view-only admin may watch chats and rides but not send anything.
+      if (await isReadOnlyAdminPayload(socket.auth)) {
+        socket.use(readOnlySocketFilter(socket));
       }
 
       next();

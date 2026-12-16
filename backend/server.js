@@ -1,6 +1,7 @@
 import { sanitizeMongo } from './middlewares/sanitizeMongo.js';
 import { noStoreForAuthed } from './middlewares/noStoreForAuthed.js';
 import { globalApiLimiter } from './middlewares/rateLimiters.js';
+import { readOnlyAdminGuard } from './middlewares/readOnlyAdmin.js';
 import 'dotenv/config';
 import express from 'express';
 import mongoose from 'mongoose';
@@ -190,6 +191,8 @@ app.use((req, res, next) => {
 // Per-IP flood guard for every API route (after CORS so a 429 still carries
 // CORS headers the browser can read). Webhooks are exempt inside the limiter.
 app.use('/api', globalApiLimiter);
+// View-only admin logins can look but not change anything, in every panel.
+app.use('/api', readOnlyAdminGuard);
 // Base64 images stored in old records -> /media WebP links (GET responses only).
 app.use('/api', inlineImagesToFiles);
 

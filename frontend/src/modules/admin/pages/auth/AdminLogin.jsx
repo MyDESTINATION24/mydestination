@@ -125,7 +125,16 @@ const loginByPanel = async (panelKey, email, password, adminStoreLogin) => {
       return { redirectTo: '/wedding/admin/dashboard' };
     }
     case 'taxi': {
-      const response = await taxiAdminService.login({ email, password });
+      let response;
+      try {
+        response = await taxiAdminService.login({ email, password });
+      } catch (taxiError) {
+        // Taxi has its own admin list, but its API also accepts main admins. Let
+        // them in here too; if that fails as well, report the taxi error.
+        const main = await unifiedAdminLogin(email, password).catch(() => null);
+        if (!main?.data?.token) throw taxiError;
+        response = { token: main.data.token, admin: { ...main.data.user, admin_type: 'superadmin', permissions: ['*'] } };
+      }
       const payload = response?.data || response || {};
       const authData = payload?.admin ? payload : (payload?.data || payload || {});
       const token = authData.token || '';

@@ -45,7 +45,7 @@ export const loginWeddingAdmin = async (req, res) => {
 
     // Admin sessions expire; a leaked admin token used to be valid forever.
     const token = jwt.sign(
-      { id: admin._id, sub: String(admin._id), role: admin.role },
+      { id: admin._id, sub: String(admin._id), role: admin.role, ...(admin.readOnly ? { readOnly: true } : {}) },
       process.env.JWT_SECRET,
       { expiresIn: process.env.ADMIN_JWT_EXPIRES_IN || '7d' }
     );

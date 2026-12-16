@@ -108,11 +108,12 @@ export const verifyPhoneChange = async (account, newPhone, phoneOtp) => {
   return { ok: true };
 };
 
-const generateToken = (id, role) => {
+const generateToken = (id, role, { readOnly = false } = {}) => {
   // Customer/partner tokens never expire (users only get logged out manually),
   // but admin tokens do: a leaked admin token used to be valid forever.
   if (['admin', 'superadmin'].includes(String(role || '').toLowerCase())) {
-    return jwt.sign({ id, sub: id, role }, process.env.JWT_SECRET, {
+    // readOnly only tells the panels to show "view only"; the server checks the database.
+    return jwt.sign({ id, sub: id, role, ...(readOnly ? { readOnly: true } : {}) }, process.env.JWT_SECRET, {
       expiresIn: process.env.ADMIN_JWT_EXPIRES_IN || '7d',
     });
   }
@@ -781,7 +782,7 @@ export const adminLogin = async (req, res) => {
     // NOTIFICATION: Admin Login Alert
     emailService.sendLoginAlertEmail(admin, req.headers['user-agent'] || 'Admin Dashboard').catch(e => console.error(e));
 
-    const token = generateToken(admin._id, admin.role);
+    const token = generateToken(admin._id, admin.role, { readOnly: admin.readOnly === true });
 
     res.status(200).json({
       message: 'Admin login successful',

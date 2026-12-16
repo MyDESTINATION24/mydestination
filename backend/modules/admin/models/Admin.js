@@ -48,6 +48,12 @@ const adminSchema = new mongoose.Schema({
     type: Boolean,
     default: true
   },
+  // View-only login (e.g. the client's): middlewares/readOnlyAdmin.js refuses every
+  // change from this account in all admin panels.
+  readOnly: {
+    type: Boolean,
+    default: false
+  },
   lastLogin: {
     type: Date
   },
