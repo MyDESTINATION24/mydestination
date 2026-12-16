@@ -1,7 +1,7 @@
 import React from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { ArrowLeft } from 'lucide-react-native';
 import { T } from './ui';
@@ -12,13 +12,14 @@ import { colors, space } from '@/theme';
  * (same as the welcome screen), with the form on a rounded white sheet.
  */
 export default function AuthShell({ children, onBack, hideBack }: { children: React.ReactNode; onBack?: () => void; hideBack?: boolean }) {
+  const insets = useSafeAreaInsets();
   const back = onBack || (() => (router.canGoBack() ? router.back() : router.replace('/login')));
   return (
     <View style={styles.root}>
       <KeyboardAwareScrollView bottomOffset={24} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }}>
         <SafeAreaView edges={['top']} style={styles.hero}>
           {hideBack ? null : (
-            <Pressable onPress={back} style={styles.back} hitSlop={8} accessibilityLabel="Back">
+            <Pressable onPress={back} style={[styles.back, { top: insets.top + space.sm }]} hitSlop={8} accessibilityLabel="Back">
               <ArrowLeft size={20} color={colors.maroon} />
             </Pressable>
           )}
@@ -40,7 +41,6 @@ const styles = StyleSheet.create({
   back: {
     position: 'absolute',
     left: space.lg,
-    top: space.lg,
     width: 40,
     height: 40,
     borderRadius: 20,
