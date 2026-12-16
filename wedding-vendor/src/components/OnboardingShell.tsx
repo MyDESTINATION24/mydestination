@@ -68,5 +68,5 @@ const styles = StyleSheet.create({
   bar: { flexDirection: 'row', marginBottom: space.lg },
   step: { flex: 1, alignItems: 'center', gap: 4 },
   dot: { width: 28, height: 28, borderRadius: 14, backgroundColor: '#F4EFF0', alignItems: 'center', justifyContent: 'center' },
-  line: { position: 'absolute', top: 12.5, right: '50%', width: '100%', height: 3, backgroundColor: '#F4EFF0' },
+  line: { position: 'absolute', top: 12.5, left: '-50%', right: '50%', marginHorizontal: 14, height: 3, backgroundColor: '#F4EFF0' },
 });

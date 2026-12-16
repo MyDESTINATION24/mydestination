@@ -8,8 +8,8 @@ import { approvalOf, hasPlan, isApproved, isVenueManager, useAuth } from '@/lib/
 const ITEMS: (TabItem & { venueOnly?: boolean })[] = [
   { name: 'dashboard', label: 'Home', Icon: LayoutDashboard },
   { name: 'leads', label: 'Leads', Icon: MessageSquare },
-  { name: 'add-venue', label: 'Add Venue', Icon: PlusCircle, venueOnly: true },
-  { name: 'my-venues', label: 'My Venues', Icon: Building2, venueOnly: true },
+  { name: 'add-venue', label: 'Add', Icon: PlusCircle, venueOnly: true },
+  { name: 'my-venues', label: 'Venues', Icon: Building2, venueOnly: true },
   { name: 'reviews', label: 'Love', Icon: Star },
   { name: 'subscription', label: 'Plan', Icon: CreditCard },
   { name: 'wallet', label: 'Wallet', Icon: Wallet },

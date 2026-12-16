@@ -66,7 +66,7 @@ export default function Wallet() {
                       <T bold lines={2}>{t.description || (credit ? 'Money added' : 'Deduction')}</T>
                       <T v="tiny">{dateTime(t.date || t.createdAt)}</T>
                     </View>
-                    <T bold color={credit ? colors.success : colors.danger}>{credit ? '+' : '-'}{rupees(Math.abs(Number(t.amount || 0)))}</T>
+                    <T bold color={credit ? colors.success : colors.danger}>{credit ? '+' : '-'}{rupees(Math.abs(Number(t.amount || 0)), { decimals: !Number.isInteger(Number(t.amount || 0)) })}</T>
                   </Row>
                 );
               })}

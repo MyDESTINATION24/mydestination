@@ -190,7 +190,7 @@ function Note({ text, tone }: { text: string; tone: 'success' | 'warning' | 'dan
 const styles = StyleSheet.create({
   gap: { marginTop: space.md },
   dot: { width: 28, height: 28, borderRadius: 14, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
-  line: { position: 'absolute', top: 13, right: '50%', width: '100%', height: 2, backgroundColor: colors.border },
+  line: { position: 'absolute', top: 13, left: '-50%', right: '50%', marginHorizontal: 14, height: 2, backgroundColor: colors.border },
   info: { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.borderSoft },
   infoIcon: { width: 34, height: 34, borderRadius: 11, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
 });
