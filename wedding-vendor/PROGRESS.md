@@ -74,6 +74,8 @@ API (`https://api.mydestination.in/api`). Package `com.mydestination.weddingvend
 - Pending vendors who log out cannot log in again until they are approved.
 - Vendors who never set a password cannot set one from Settings.
 - "Payment received" on a lead cannot be undone.
+- The live category is "Venues", but the website shows venue pages only to "Venue Manager", so
+  venue owners who sign up never see them. The app accepts both names.
 - Approved vendors without a plan are sent to `/hotel/dashboard` on the website.
 - Photos are stored inside the profile document, which MongoDB limits to 16 MB.
 

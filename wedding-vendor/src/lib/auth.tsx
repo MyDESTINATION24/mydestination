@@ -40,7 +40,8 @@ const Ctx = createContext<AuthState>(null as any);
 
 export const approvalOf = (v?: Vendor | null) => String(v?.partnerApprovalStatus || 'pending').toLowerCase();
 export const isApproved = (v?: Vendor | null) => approvalOf(v) === 'approved';
-export const isVenueManager = (v?: Vendor | null) => v?.category === 'Venue Manager';
+/** The live category is "Venues"; the website still checks for the older "Venue Manager". */
+export const isVenueManager = (v?: Vendor | null) => ['venue manager', 'venues'].includes(String(v?.category || '').trim().toLowerCase());
 
 /** An active plan that hasn't run out. */
 export const hasPlan = (v?: Vendor | null) => {

@@ -72,6 +72,9 @@
         "asyncRoutes": {
           "web": true
         }
+      },
+      "eas": {
+        "projectId": "910a8834-bfb3-4dc1-8a0f-d21e62b11949"
       }
     },
     "owner": "omp10"
