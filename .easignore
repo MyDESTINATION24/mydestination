@@ -38,3 +38,10 @@ hotel-partner/ios/
 hotel-partner/.expo/
 hotel-partner/dist/
 hotel-partner/web-build/
+
+# wedding-vendor build output
+wedding-vendor/android/
+wedding-vendor/ios/
+wedding-vendor/.expo/
+wedding-vendor/dist/
+wedding-vendor/web-build/
