@@ -23,7 +23,7 @@ export default function Welcome() {
           <SafeAreaView edges={['top']} style={{ alignItems: 'center' }}>
             <Image source={require('../../assets/images/logo.png')} style={styles.logo} />
             <T style={styles.brand}>MY DESTINATION</T>
-            <T style={styles.partner}>DRIVER PARTNER</T>
+            <T style={styles.partner}>TAXI</T>
           </SafeAreaView>
         </View>
         <View style={{ padding: space.xl, gap: space.md }}>

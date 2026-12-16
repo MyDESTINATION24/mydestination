@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { View } from 'react-native';
-import { Stack } from 'expo-router';
+import { ErrorBoundaryProps, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts, Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold, Inter_900Black } from '@expo-google-fonts/inter';
@@ -9,6 +9,7 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { useAndroidBack } from '@/lib/backButton';
 import { ProfileProvider } from '@/lib/profileStore';
+import CrashScreen, { CrashGuard } from '@/components/CrashScreen';
 import OfflineBanner from '@/components/OfflineBanner';
 import { ToastProvider } from '@/components/toast';
 import { colors } from '@/theme';
@@ -44,19 +45,25 @@ function RootStack() {
   );
 }
 
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  return <CrashScreen error={error} onRetry={retry} />;
+}
+
 export default function RootLayout() {
   return (
-    <SafeAreaProvider>
-      <KeyboardProvider>
-        <AuthProvider>
-          <ProfileProvider>
-            <ToastProvider>
-              <StatusBar style="dark" />
-              <RootStack />
-            </ToastProvider>
-          </ProfileProvider>
-        </AuthProvider>
-      </KeyboardProvider>
-    </SafeAreaProvider>
+    <CrashGuard>
+      <SafeAreaProvider>
+        <KeyboardProvider>
+          <AuthProvider>
+            <ProfileProvider>
+              <ToastProvider>
+                <StatusBar style="dark" />
+                <RootStack />
+              </ToastProvider>
+            </ProfileProvider>
+          </AuthProvider>
+        </KeyboardProvider>
+      </SafeAreaProvider>
+    </CrashGuard>
   );
 }

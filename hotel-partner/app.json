@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "My Destination Hotel Partner",
+    "name": "My Destination Partner",
     "slug": "mydestination-hotel-partner",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -47,14 +47,14 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "My Destination Hotel Partner uses your location to fill in your property's address."
+          "locationWhenInUsePermission": "My Destination Partner uses your location to fill in your property's address."
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "My Destination Hotel Partner needs your photos to upload property pictures and documents.",
-          "cameraPermission": "My Destination Hotel Partner needs the camera to photograph your property and documents."
+          "photosPermission": "My Destination Partner needs your photos to upload property pictures and documents.",
+          "cameraPermission": "My Destination Partner needs the camera to photograph your property and documents."
         }
       ],
       [

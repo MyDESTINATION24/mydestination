@@ -16,7 +16,6 @@ import { Text, TextInput } from './AppText';
 import { SafeAreaView, Edge, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardAvoidingView, KeyboardAwareScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import { router } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Image } from 'expo-image';
 import { ArrowLeft, Inbox, AlertTriangle } from 'lucide-react-native';
 import { colors, font, radius, shadow, space } from '@/theme';
@@ -223,9 +222,6 @@ export function Button({
       accessibilityRole="button"
       accessibilityState={{ disabled: !!off, busy: !!loading }}
     >
-      {variant === 'maroon' ? (
-        <LinearGradient colors={[colors.maroon, colors.maroonLight]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, { borderRadius: radius.md - 1.5 }]} />
-      ) : null}
       {loading ? (
         <ActivityIndicator color={palette.fg} />
       ) : (

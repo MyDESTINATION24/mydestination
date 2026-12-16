@@ -25,7 +25,7 @@ export default function AuthShell({ children, onBack, hideBack }: { children: Re
           )}
           <Image source={require('../../assets/images/logo.png')} style={styles.logo} />
           <T style={styles.brand}>MY DESTINATION</T>
-          <T style={styles.partner}>HOTEL PARTNER</T>
+          <T style={styles.partner}>PARTNER</T>
         </SafeAreaView>
         <SafeAreaView edges={['bottom']} style={styles.sheet}>
           {children}

@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
 import { CheckCircle2, Layers, RefreshCw, ShieldAlert, Zap } from 'lucide-react-native';
 import { Badge, Button, Card, Empty, ErrorView, Loading, Row, Screen, T } from './ui';
 import PendingOrder from './PendingOrder';
@@ -55,7 +54,7 @@ export default function Plans({ edges }: { edges?: Edge[] }) {
         <PendingOrder kind="subscription" />
         <T v="h1">My Subscription</T>
         <T v="small" style={{ marginTop: 2, marginBottom: space.lg }}>Manage your active plan and upgrade anytime</T>
-        <LinearGradient colors={[colors.maroon, colors.maroonDark]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.active}>
+        <View style={styles.active}>
           <Row style={{ marginBottom: space.lg }}>
             <CheckCircle2 size={18} color={colors.white} />
             <T v="label" color={colors.white}>Active Plan</T>
@@ -77,7 +76,7 @@ export default function Plans({ edges }: { edges?: Edge[] }) {
             <T v="label" color="rgba(255,255,255,0.75)">Expires on</T>
             <T v="h3" color={colors.white}>{shortDate(expiry)}</T>
           </View>
-        </LinearGradient>
+        </View>
         <Card style={{ marginTop: space.lg }}>
           <T v="h3">Want more leads or longer validity?</T>
           <T v="small" style={{ marginTop: 4, marginBottom: space.lg }}>Upgrade your plan anytime. Your remaining leads and days are carried forward.</T>
@@ -158,7 +157,7 @@ export default function Plans({ edges }: { edges?: Edge[] }) {
 }
 
 const styles = StyleSheet.create({
-  active: { borderRadius: radius.xl, padding: space.xl },
+  active: { backgroundColor: colors.maroon, borderRadius: radius.xl, padding: space.xl },
   cell: { flex: 1, backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: radius.md, padding: space.md, gap: 2 },
   alert: { width: 72, height: 72, borderRadius: 36, backgroundColor: colors.dangerSoft, alignItems: 'center', justifyContent: 'center', marginBottom: space.lg },
   price: { fontSize: 36, fontFamily: 'Inter_900Black', letterSpacing: -1, color: colors.text },

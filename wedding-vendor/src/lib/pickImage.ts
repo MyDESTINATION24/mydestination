@@ -11,10 +11,8 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 const MAX_SIDE = 1200;
 
 const toDataUrl = async (asset: ImagePicker.ImagePickerAsset): Promise<string> => {
-  const ctx = ImageManipulator.manipulate(asset.uri);
-  if (Math.max(asset.width, asset.height) > MAX_SIDE) {
-    ctx.resize(asset.width >= asset.height ? { width: MAX_SIDE } : { height: MAX_SIDE });
-  }
+  // Bounded while decoding: a full-size 100 MP photo would run the phone out of memory.
+  const ctx = ImageManipulator.manipulate(asset.uri, { maxWidth: MAX_SIDE, maxHeight: MAX_SIDE });
   const image = await ctx.renderAsync();
   const out = await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.65, base64: true });
   if (!out.base64) throw new Error('Could not read that photo. Try another one.');

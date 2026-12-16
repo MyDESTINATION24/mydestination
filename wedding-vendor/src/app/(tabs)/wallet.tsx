@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { ArrowDownLeft, ArrowUpRight, Plus, Wallet as WalletIcon } from 'lucide-react-native';
 import { Button, Card, Empty, ErrorView, Loading, Row, Screen, SectionTitle, T } from '@/components/ui';
 import AmountSheet from '@/components/AmountSheet';
@@ -47,12 +46,12 @@ export default function Wallet() {
       ) : (
         <Screen edges={[]} refreshing={refreshing} onRefresh={refresh}>
           <PendingOrder kind="wallet" />
-          <LinearGradient colors={[colors.maroon, colors.maroonDark]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.balance}>
+          <View style={styles.balance}>
             <Row><WalletIcon size={16} color={colors.white} /><T v="label" color="rgba(255,255,255,0.8)">Available balance</T></Row>
             <T style={styles.amount}>{rupees(data?.balance, { decimals: true })}</T>
             <T v="small" color="rgba(255,255,255,0.8)">Platform commission on bookings is paid from this wallet.</T>
             <Button title="Add Money" icon={<Plus size={16} color={colors.maroon} />} textColor={colors.maroon} onPress={() => setOpen(true)} style={styles.add} />
-          </LinearGradient>
+          </View>
           <SectionTitle title="Transactions" />
           {data?.transactions.length ? (
             <Card padded={false}>
@@ -91,7 +90,7 @@ export default function Wallet() {
 }
 
 const styles = StyleSheet.create({
-  balance: { borderRadius: radius.xl, padding: space.xl },
+  balance: { backgroundColor: colors.maroon, borderRadius: radius.xl, padding: space.xl },
   amount: { fontFamily: 'Inter_900Black', fontSize: 34, color: colors.white, marginVertical: 6 },
   add: { backgroundColor: colors.white, borderColor: colors.white, marginTop: space.lg },
   txn: { padding: space.lg },

@@ -1,14 +1,16 @@
 // Wedding vendor app colours: the website's vendor workspace (rose on warm cream,
-// frontend/src/modules/wedding-integrated/vendor/panel) and the maroon of its
-// sign-in and onboarding pages (index.css --primary 353 45% 35%).
+// frontend/src/modules/wedding-integrated/vendor/panel) and the logo's own
+// colours for sign-in, onboarding and highlights.
 export const colors = {
   primary: '#B06A6C',
   primaryDark: '#9E5A5C',
   primaryLight: '#C17A7C',
   primarySoft: '#F7EEEE',
-  maroon: '#81313A',
-  maroonDark: '#67272F',
-  maroonLight: '#955059',
+  // Straight from the logo: its background, sun, waves and palm trees.
+  pink: '#FBD9DC',
+  coral: '#FF8A7C',
+  crimson: '#C52F47',
+  maroon: '#670A22',
   blush: '#FFF0F3',
   danger: '#E11D48',
   dangerSoft: '#FFF1F2',

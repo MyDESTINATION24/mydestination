@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "My Destination Wedding Vendor",
+    "name": "My Destination Vendor",
     "slug": "mydestination-wedding-vendor",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "mdweddingvendor",
@@ -14,14 +14,15 @@
     "android": {
       "package": "com.mydestination.weddingvendor",
       "adaptiveIcon": {
-        "backgroundColor": "#FE0000",
+        "backgroundColor": "#FBD9DC",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "permissions": [
         "android.permission.CAMERA"
       ],
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "versionCode": 2
     },
     "web": {
       "favicon": "./assets/images/favicon.png",
@@ -35,7 +36,7 @@
         {
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 240,
-          "backgroundColor": "#FE0000"
+          "backgroundColor": "#FBD9DC"
         }
       ],
       "expo-secure-store",
@@ -44,8 +45,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "My Destination Wedding Vendor needs your photos to upload your portfolio, venues and documents.",
-          "cameraPermission": "My Destination Wedding Vendor needs the camera to photograph your work and documents.",
+          "photosPermission": "My Destination Vendor needs your photos to upload your portfolio, venues and documents.",
+          "cameraPermission": "My Destination Vendor needs the camera to photograph your work and documents.",
           "microphonePermission": false
         }
       ],

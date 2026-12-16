@@ -1,4 +1,4 @@
-# My Destination Wedding Vendor (Android)
+# My Destination Vendor (Android)
 
 Native app for the website's wedding vendor portal (`/wedding/vendor/*`, source in
 `frontend/src/modules/wedding-integrated/vendor/`). Expo SDK 58, Expo Router, same live
@@ -33,6 +33,21 @@ API (`https://api.mydestination.in/api`). Package `com.mydestination.weddingvend
   **sample API replies inside the browser**, not a real vendor account. With the same
   samples: editing a service, saving prices, adding a video and replying to a review
   sent the expected request and kept the rest of the profile.
+
+## Launch crash (first APK, build 2806bf2e)
+
+The first APK closed as soon as it opened. No phone log was available, so **the cause is not
+confirmed**; check the next APK on a phone. Changed since:
+
+- Removed the `hermes-compiler` 260318099.0.4 override. React Native ships engine
+  260318099.0.5, so the JavaScript was compiled by a different version than the one running it.
+  The override only helped local Windows builds. The other apps still have it.
+- Expo 58.1.3, expo-router 58.1, React Native 0.88.2 (fixes an Android view crash),
+  react-native-screens 4.31. Removed `expo-linear-gradient`.
+- `components/CrashScreen.tsx` shows JavaScript errors on screen instead of closing the app.
+  It cannot catch a crash in native code.
+
+The release JavaScript was run in Node with stubbed native modules and draws the login screen.
 
 ## Not tested
 
